@@ -89,6 +89,7 @@ export async function proxy(request: NextRequest) {
     || pathname.startsWith('/redefinir-senha')
   const isPublicApi = pathname.startsWith('/api/zoom/webhook')
     || pathname.startsWith('/api/cron/')
+    || pathname === '/api/esqueci-senha'
     || pathname === '/api/sair' // sair funciona mesmo com a sessão já vencida
 
   const telaCrm = crmLigado() && ehCrm(pathname)
@@ -102,7 +103,8 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(url)
   }
 
-  if (user && isAuthPage) {
+  // Redefinir a senha abre mesmo com a sessão ativa, que é criada no meio da troca
+  if (user && isAuthPage && !pathname.startsWith('/redefinir-senha')) {
     const url = request.nextUrl.clone()
     url.pathname = '/'
     return NextResponse.redirect(url)

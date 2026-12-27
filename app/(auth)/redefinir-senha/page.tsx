@@ -1,7 +1,7 @@
 'use client'
 
-import { useState, useEffect, Suspense } from 'react'
-import { useRouter } from 'next/navigation'
+import { useState, Suspense } from 'react'
+import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
 import { GraduationCap, Eye, EyeOff } from 'lucide-react'
@@ -13,6 +13,7 @@ import { Label } from '@/components/ui/label'
 function ResetForm() {
   const supabase = createClient()
   const router   = useRouter()
+  const codigo   = useSearchParams().get('codigo')
 
   const [password, setPassword]   = useState('')
   const [confirm, setConfirm]     = useState('')
@@ -20,16 +21,8 @@ function ResetForm() {
   const [loading, setLoading]     = useState(false)
   const [error, setError]         = useState('')
   const [success, setSuccess]     = useState(false)
-  const [ready, setReady]         = useState(false)
-
-  useEffect(() => {
-    // Supabase envia o recovery token no hash fragment
-    // O cliente SSR processa automaticamente ao detectar type=recovery
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
-      if (event === 'PASSWORD_RECOVERY') setReady(true)
-    })
-    return () => subscription.unsubscribe()
-  }, [])
+  const [validado, setValidado]   = useState(false) // o código só vale uma vez
+  const [invalido, setInvalido]   = useState(!codigo)
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -37,14 +30,29 @@ function ResetForm() {
     if (password !== confirm) { setError('As senhas não conferem'); return }
     if (password.length < 6)  { setError('Senha deve ter pelo menos 6 caracteres'); return }
     setLoading(true)
-    const { error: supaErr } = await supabase.auth.updateUser({ password })
-    if (supaErr) {
-      setError(supaErr.message ?? 'Erro ao redefinir senha')
+    // O código é gasto só aqui, ao salvar: programas que abrem links de e-mail sozinhos não o estragam
+    if (!validado) {
+      const { error: erroCodigo } = await supabase.auth.verifyOtp({ type: 'recovery', token_hash: codigo! })
+      if (erroCodigo) {
+        // Sem status 4xx é falha de rede: o código continua valendo
+        if (erroCodigo.status && erroCodigo.status >= 400 && erroCodigo.status < 500 && erroCodigo.status !== 429) setInvalido(true)
+        else setError('Não foi possível salvar agora. Tente de novo.')
+        setLoading(false)
+        return
+      }
+      setValidado(true)
+    }
+    const { error: erroSenha } = await supabase.auth.updateUser({ password })
+    if (erroSenha) {
+      setError(
+        erroSenha.code === 'same_password' ? 'A nova senha precisa ser diferente da atual.'
+        : erroSenha.code === 'weak_password' ? 'Senha fraca. Use uma mais longa, com letras e números.'
+        : 'Não foi possível salvar agora. Tente de novo.')
       setLoading(false)
       return
     }
     setSuccess(true)
-    setTimeout(() => router.push('/'), 3000)
+    setTimeout(() => router.push('/'), 2000)
   }
 
   return (
@@ -55,10 +63,10 @@ function ResetForm() {
           <p className="text-gray-700 font-semibold">Senha redefinida com sucesso!</p>
           <p className="text-sm text-gray-500">Redirecionando para o painel...</p>
         </div>
-      ) : !ready ? (
+      ) : invalido ? (
         <div className="space-y-4 text-center">
           <p className="text-sm text-gray-500 leading-relaxed">
-            Aguardando validação do link... Se nada acontecer em alguns segundos, o link pode ter expirado.
+            Este link não vale mais. Ele dura 1 hora e só pode ser usado uma vez. Peça um novo e use o do último e-mail.
           </p>
           <Link href="/esqueci-senha">
             <Button variant="outline" className="w-full">Solicitar novo link</Button>
