@@ -89,6 +89,7 @@ export async function proxy(request: NextRequest) {
     || pathname.startsWith('/redefinir-senha')
   const isPublicApi = pathname.startsWith('/api/zoom/webhook')
     || pathname.startsWith('/api/cron/')
+    || pathname === '/api/sair' // sair funciona mesmo com a sessão já vencida
 
   const telaCrm = crmLigado() && ehCrm(pathname)
   if (!user && telaCrm && ehApiCrm(pathname)) {
