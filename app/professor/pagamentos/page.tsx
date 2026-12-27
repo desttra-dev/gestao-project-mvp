@@ -75,9 +75,9 @@ export default async function PagamentosPage() {
   const currentStatus  = currentPayout?.status ?? 'a_calcular'
 
   const statusLabel: Record<string, { text: string; bg: string; color: string }> = {
-    pago:        { text: 'Pago',      bg: '#dcfce7', color: '#166534' },
-    pendente:    { text: 'Pendente',  bg: '#fef3c7', color: '#92400e' },
-    a_calcular:  { text: 'A calcular', bg: '#f1f5f9', color: '#475569' },
+    pago:        { text: 'Pago',      bg: '#ecfdf3', color: '#047857' },
+    pendente:    { text: 'Pendente',  bg: '#fffaeb', color: '#b45309' },
+    a_calcular:  { text: 'A calcular', bg: '#f3f4f6', color: '#4b5563' },
   }
 
   const historyPayouts = (payouts ?? []).filter(
@@ -90,14 +90,14 @@ export default async function PagamentosPage() {
 
       <div style={{ maxWidth: '680px', margin: '0 auto', padding: '16px 16px 48px' }}>
 
-        <p style={{ margin: '0 0 20px', fontSize: '11px', fontWeight: 700, color: '#9dbfa9', textTransform: 'uppercase', letterSpacing: '1px' }}>
+        <p style={{ margin: '0 0 20px', fontSize: '11px', fontWeight: 700, color: '#6b7280', textTransform: 'uppercase', letterSpacing: '1px' }}>
           Pagamentos
         </p>
 
         {/* Mês atual */}
-        <div style={{ background: 'white', borderRadius: '14px', border: '1px solid #e8f0e8', marginBottom: '24px', overflow: 'hidden' }}>
-          <div style={{ padding: '16px 20px', borderBottom: '1px solid #f0f7f0', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <p style={{ margin: 0, fontSize: '13px', fontWeight: 700, color: '#0d2e1e', textTransform: 'capitalize' }}>
+        <div style={{ background: 'white', borderRadius: '14px', border: '1px solid #eef0f2', marginBottom: '24px', overflow: 'hidden' }}>
+          <div style={{ padding: '16px 20px', borderBottom: '1px solid #f3f4f6', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <p style={{ margin: 0, fontSize: '13px', fontWeight: 700, color: '#111827', textTransform: 'capitalize' }}>
               {format(new Date(monthStart), 'MMMM yyyy', { locale: ptBR })}
             </p>
             {(() => {
@@ -111,21 +111,21 @@ export default async function PagamentosPage() {
           </div>
           <div style={{ padding: '20px', display: 'flex', gap: '24px', flexWrap: 'wrap' }}>
             <div>
-              <p style={{ margin: '0 0 2px', fontSize: '11px', color: '#9dbfa9', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Aulas confirmadas</p>
-              <p style={{ margin: 0, fontSize: '28px', fontWeight: 800, color: '#0d2e1e', lineHeight: 1 }}>{currentClasses}</p>
+              <p style={{ margin: '0 0 2px', fontSize: '11px', color: '#6b7280', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Aulas confirmadas</p>
+              <p style={{ margin: 0, fontSize: '28px', fontWeight: 800, color: '#111827', lineHeight: 1 }}>{currentClasses}</p>
             </div>
             <div>
-              <p style={{ margin: '0 0 2px', fontSize: '11px', color: '#9dbfa9', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+              <p style={{ margin: '0 0 2px', fontSize: '11px', color: '#6b7280', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                 {currentStatus === 'pago' ? 'Valor pago' : 'Valor estimado'}
               </p>
-              <p style={{ margin: 0, fontSize: '28px', fontWeight: 800, color: '#1e6b40', lineHeight: 1 }}>
+              <p style={{ margin: 0, fontSize: '28px', fontWeight: 800, color: '#1d4f8f', lineHeight: 1 }}>
                 R$ {currentAmount.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
               </p>
             </div>
             {currentPayout?.paid_at && (
               <div>
-                <p style={{ margin: '0 0 2px', fontSize: '11px', color: '#9dbfa9', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Pago em</p>
-                <p style={{ margin: 0, fontSize: '14px', fontWeight: 600, color: '#0d2e1e' }}>
+                <p style={{ margin: '0 0 2px', fontSize: '11px', color: '#6b7280', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Pago em</p>
+                <p style={{ margin: 0, fontSize: '14px', fontWeight: 600, color: '#111827' }}>
                   {format(new Date(currentPayout.paid_at), "dd/MM/yyyy", { locale: ptBR })}
                 </p>
               </div>
@@ -133,14 +133,14 @@ export default async function PagamentosPage() {
           </div>
           {currentStatus === 'a_calcular' && currentClasses === 0 && (
             <div style={{ padding: '0 20px 16px' }}>
-              <p style={{ margin: 0, fontSize: '12px', color: '#9dbfa9' }}>
+              <p style={{ margin: 0, fontSize: '12px', color: '#6b7280' }}>
                 Nenhuma aula duplamente confirmada neste mês ainda.
               </p>
             </div>
           )}
           {currentStatus === 'a_calcular' && currentClasses > 0 && (
             <div style={{ padding: '0 20px 16px' }}>
-              <p style={{ margin: 0, fontSize: '12px', color: '#92400e' }}>
+              <p style={{ margin: 0, fontSize: '12px', color: '#b45309' }}>
                 Aulas confirmadas aguardando fechamento pela gestão.
               </p>
             </div>
@@ -150,7 +150,7 @@ export default async function PagamentosPage() {
         {/* Histórico */}
         {historyPayouts.length > 0 && (
           <>
-            <p style={{ margin: '0 0 12px', fontSize: '11px', fontWeight: 700, color: '#9dbfa9', textTransform: 'uppercase', letterSpacing: '1px' }}>
+            <p style={{ margin: '0 0 12px', fontSize: '11px', fontWeight: 700, color: '#6b7280', textTransform: 'uppercase', letterSpacing: '1px' }}>
               Histórico
             </p>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
@@ -158,20 +158,20 @@ export default async function PagamentosPage() {
                 const s = statusLabel[p.status] ?? statusLabel.pendente
                 return (
                   <div key={p.id} style={{
-                    background: 'white', borderRadius: '12px', border: '1px solid #e8f0e8',
+                    background: 'white', borderRadius: '12px', border: '1px solid #eef0f2',
                     padding: '14px 16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap',
                   }}>
                     <div>
-                      <p style={{ margin: '0 0 2px', fontSize: '14px', fontWeight: 700, color: '#0d2e1e' }}>
+                      <p style={{ margin: '0 0 2px', fontSize: '14px', fontWeight: 700, color: '#111827' }}>
                         {MONTH_NAMES[(p.period_month ?? 1) - 1]} {p.period_year}
                       </p>
-                      <p style={{ margin: 0, fontSize: '12px', color: '#6b8c6b' }}>
+                      <p style={{ margin: 0, fontSize: '12px', color: '#6b7280' }}>
                         {p.total_classes} aula{p.total_classes !== 1 ? 's' : ''}
                         {p.paid_at ? ` · pago em ${format(new Date(p.paid_at), 'dd/MM/yyyy')}` : ''}
                       </p>
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                      <p style={{ margin: 0, fontSize: '16px', fontWeight: 800, color: '#1e6b40' }}>
+                      <p style={{ margin: 0, fontSize: '16px', fontWeight: 800, color: '#1d4f8f' }}>
                         R$ {p.amount_brl.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
                       </p>
                       <span style={{ background: s.bg, color: s.color, borderRadius: '20px', padding: '3px 10px', fontSize: '11px', fontWeight: 700 }}>
@@ -186,8 +186,8 @@ export default async function PagamentosPage() {
         )}
 
         {historyPayouts.length === 0 && currentClasses === 0 && (
-          <div style={{ background: 'white', borderRadius: '12px', padding: '32px', textAlign: 'center', border: '1px solid #e8f0e8' }}>
-            <p style={{ margin: 0, color: '#9dbfa9', fontSize: '14px' }}>Nenhum pagamento registrado ainda</p>
+          <div style={{ background: 'white', borderRadius: '12px', padding: '32px', textAlign: 'center', border: '1px solid #eef0f2' }}>
+            <p style={{ margin: 0, color: '#6b7280', fontSize: '14px' }}>Nenhum pagamento registrado ainda</p>
           </div>
         )}
 

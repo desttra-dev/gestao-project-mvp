@@ -77,14 +77,14 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-50">
+    <div className="min-h-screen flex items-center justify-center bg-white">
       <div className="w-full max-w-sm">
         <div className="flex flex-col items-center mb-8">
-          <div className="bg-slate-900 text-white p-3 rounded-xl mb-4">
+          <div className="bg-gray-900 text-white p-3 rounded-xl mb-4">
             <GraduationCap className="h-7 w-7" />
           </div>
-          <h1 className="text-2xl font-bold text-slate-900">Desttra Educação</h1>
-          <p className="text-sm text-slate-500 mt-1">Sistema de Gestão</p>
+          <h1 className="text-2xl font-bold text-gray-900">Desttra Educação</h1>
+          <p className="text-sm text-gray-500 mt-1">Sistema de Gestão</p>
         </div>
 
         <Card>
@@ -108,7 +108,7 @@ export default function LoginPage() {
               <div className="space-y-2">
                 <div className="flex justify-between items-center">
                   <Label htmlFor="password">Senha</Label>
-                  <Link href="/esqueci-senha" className="text-xs text-slate-500 hover:text-slate-700 font-medium">
+                  <Link href="/esqueci-senha" className="text-xs text-gray-500 hover:text-gray-700 font-medium">
                     Esqueci minha senha
                   </Link>
                 </div>
@@ -122,7 +122,7 @@ export default function LoginPage() {
                     required className="pr-10"
                   />
                   <button type="button" onClick={() => setShowPw(v => !v)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
                     {showPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
                 </div>

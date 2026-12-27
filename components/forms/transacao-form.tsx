@@ -93,9 +93,9 @@ export function TransacaoForm({ students, professors, transaction }: Props) {
                 onClick={() => setForm(f => ({ ...f, type: 'entrada' }))}
                 className="py-3 rounded-lg border-2 text-sm font-semibold transition-all"
                 style={{
-                  borderColor: isEntrada ? '#1e6b40' : '#d4e8d4',
-                  backgroundColor: isEntrada ? '#e8faf0' : 'transparent',
-                  color: isEntrada ? '#1e6b40' : '#4a5a4a',
+                  borderColor: isEntrada ? '#111827' : '#e5e7eb',
+                  backgroundColor: isEntrada ? '#eaf2fc' : 'transparent',
+                  color: isEntrada ? '#1d4f8f' : '#374151',
                 }}
               >
                 ↑ Entrada
@@ -105,9 +105,9 @@ export function TransacaoForm({ students, professors, transaction }: Props) {
                 onClick={() => setForm(f => ({ ...f, type: 'saida' }))}
                 className="py-3 rounded-lg border-2 text-sm font-semibold transition-all"
                 style={{
-                  borderColor: !isEntrada ? '#b91c1c' : '#d4e8d4',
-                  backgroundColor: !isEntrada ? '#fee2e2' : 'transparent',
-                  color: !isEntrada ? '#b91c1c' : '#4a5a4a',
+                  borderColor: !isEntrada ? '#b42318' : '#e5e7eb',
+                  backgroundColor: !isEntrada ? '#fef3f2' : 'transparent',
+                  color: !isEntrada ? '#b42318' : '#374151',
                 }}
               >
                 ↓ Saída
@@ -168,7 +168,7 @@ export function TransacaoForm({ students, professors, transaction }: Props) {
 
           {/* Vínculos */}
           <div className="space-y-4">
-            <p className="text-label uppercase tracking-wider" style={{ color: '#1e6b40' }}>
+            <p className="text-label uppercase tracking-wider" style={{ color: '#1d4f8f' }}>
               {isEntrada ? 'Aluno / Responsável' : 'Professor (opcional)'}
             </p>
 

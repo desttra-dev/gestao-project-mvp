@@ -132,7 +132,7 @@ export function AlunoForm({ student }: { student?: Student }) {
 
           {/* Dados principais */}
           <div className="space-y-4">
-            <p className="text-label uppercase tracking-wider" style={{ color: '#1e6b40' }}>Dados do Aluno</p>
+            <p className="text-label uppercase tracking-wider" style={{ color: '#1d4f8f' }}>Dados do Aluno</p>
 
             <div className="space-y-2">
               <Label htmlFor="name">Nome *</Label>
@@ -158,7 +158,7 @@ export function AlunoForm({ student }: { student?: Student }) {
                       type="button"
                       onClick={applyDetectedCountry}
                       className="text-xs px-2 py-1 rounded-md transition-colors"
-                      style={{ backgroundColor: '#e8faf0', color: '#1e6b40' }}
+                      style={{ backgroundColor: '#eaf2fc', color: '#1d4f8f' }}
                     >
                       {countryByCode[detectedCountry]?.flag} Detectado: {countryByCode[detectedCountry]?.name} — aplicar?
                     </button>
@@ -183,7 +183,7 @@ export function AlunoForm({ student }: { student?: Student }) {
                   </SelectContent>
                 </Select>
                 {selectedCountry && (
-                  <p className="text-xs" style={{ color: '#6b8c6b' }}>
+                  <p className="text-xs" style={{ color: '#6b7280' }}>
                     Moeda: {selectedCountry.currencySymbol} {selectedCountry.currency}
                   </p>
                 )}
@@ -214,7 +214,7 @@ export function AlunoForm({ student }: { student?: Student }) {
                     maxLength={9}
                   />
                   {cepLoading && (
-                    <span className="absolute right-2 top-1/2 -translate-y-1/2 text-xs" style={{ color: '#6b8c6b' }}>
+                    <span className="absolute right-2 top-1/2 -translate-y-1/2 text-xs" style={{ color: '#6b7280' }}>
                       buscando...
                     </span>
                   )}
@@ -241,7 +241,7 @@ export function AlunoForm({ student }: { student?: Student }) {
 
           {/* Responsável */}
           <div className="space-y-4">
-            <p className="text-label uppercase tracking-wider" style={{ color: '#1e6b40' }}>Responsável</p>
+            <p className="text-label uppercase tracking-wider" style={{ color: '#1d4f8f' }}>Responsável</p>
             <div className="space-y-2">
               <Label htmlFor="responsible_name">Nome do Responsável</Label>
               <Input id="responsible_name" value={form.responsible_name}
@@ -276,7 +276,7 @@ export function AlunoForm({ student }: { student?: Student }) {
 
           {/* Retorno */}
           <div className="space-y-4">
-            <p className="text-label uppercase tracking-wider" style={{ color: '#1e6b40' }}>Voltar a Entrar em Contato</p>
+            <p className="text-label uppercase tracking-wider" style={{ color: '#1d4f8f' }}>Voltar a Entrar em Contato</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label>Quando retornar</Label>

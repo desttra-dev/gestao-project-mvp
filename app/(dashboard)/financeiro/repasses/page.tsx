@@ -32,8 +32,8 @@ export default async function RepassesPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Repasses</h1>
-          <p className="text-sm text-slate-500 mt-1">
+          <h1 className="text-h1">Repasses</h1>
+          <p className="text-sm text-gray-500 mt-1">
             Total pendente: <strong className="text-orange-600">R$ {pendingTotal.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</strong>
           </p>
         </div>
@@ -59,7 +59,7 @@ export default async function RepassesPage() {
             <TableBody>
               {(payouts ?? []).length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={6} className="text-center text-slate-400 py-12">
+                  <TableCell colSpan={6} className="text-center text-gray-400 py-12">
                     Nenhum repasse gerado ainda. Clique em "Gerar Repasses" para calcular o mês atual.
                   </TableCell>
                 </TableRow>
@@ -67,7 +67,7 @@ export default async function RepassesPage() {
                 (payouts ?? []).map((p) => (
                   <TableRow key={p.id}>
                     <TableCell className="font-medium">{(p.professor as any)?.name ?? '—'}</TableCell>
-                    <TableCell className="text-slate-500">
+                    <TableCell className="text-gray-500">
                       {monthNames[(p.period_month ?? 1) - 1]}/{p.period_year}
                     </TableCell>
                     <TableCell>{p.total_classes} aula(s)</TableCell>

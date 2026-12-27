@@ -8,17 +8,17 @@ interface Props {
 }
 
 const fieldStyle: React.CSSProperties = {
-  width: '100%', padding: '10px 12px', border: '1.5px solid #d4e8d4',
+  width: '100%', padding: '10px 12px', border: '1.5px solid #e5e7eb',
   borderRadius: '8px', fontSize: '14px', outline: 'none', boxSizing: 'border-box',
-  color: '#0d2e1e', marginTop: '6px',
+  color: '#111827', marginTop: '6px',
 }
-const labelStyle: React.CSSProperties = { fontSize: '13px', color: '#6b8c6b', fontWeight: 600 }
+const labelStyle: React.CSSProperties = { fontSize: '13px', color: '#6b7280', fontWeight: 600 }
 const cardStyle: React.CSSProperties = {
   background: 'white', borderRadius: '16px', padding: '24px',
-  border: '1px solid #e8f0e8', boxShadow: '0 1px 4px rgba(0,0,0,0.04)', marginBottom: '16px',
+  border: '1px solid #eef0f2', boxShadow: '0 1px 4px rgba(0,0,0,0.04)', marginBottom: '16px',
 }
 const btnStyle = (loading: boolean): React.CSSProperties => ({
-  width: '100%', padding: '11px', background: loading ? '#9dbfa9' : '#1e6b40',
+  width: '100%', padding: '11px', background: loading ? '#9ca3af' : '#111827',
   color: 'white', border: 'none', borderRadius: '10px', fontSize: '14px',
   fontWeight: 700, cursor: loading ? 'not-allowed' : 'pointer', marginTop: '4px',
 })
@@ -88,11 +88,11 @@ export function SettingsForm({ initialEmail, initialPhone }: Props) {
     <>
       {/* Profile card */}
       <div style={cardStyle}>
-        <p style={{ margin: '0 0 16px', fontSize: '15px', fontWeight: 800, color: '#0d2e1e' }}>
+        <p style={{ margin: '0 0 16px', fontSize: '15px', fontWeight: 800, color: '#111827' }}>
           Dados de acesso
         </p>
         {profileOk && (
-          <div style={{ background:'#dcfce7', border:'1px solid #bbf7d0', borderRadius:'8px', padding:'10px 14px', marginBottom:'14px', fontSize:'13px', color:'#166534', fontWeight:600 }}>
+          <div style={{ background:'#ecfdf3', border:'1px solid #b7e1c7', borderRadius:'8px', padding:'10px 14px', marginBottom:'14px', fontSize:'13px', color:'#047857', fontWeight:600 }}>
             ✓ Dados atualizados com sucesso!
           </div>
         )}
@@ -112,7 +112,7 @@ export function SettingsForm({ initialEmail, initialPhone }: Props) {
             />
           </div>
           {profileError && (
-            <div style={{ background:'#fee2e2', border:'1px solid #fecaca', borderRadius:'8px', padding:'10px 12px', marginBottom:'14px', fontSize:'13px', color:'#b91c1c' }}>
+            <div style={{ background:'#fef3f2', border:'1px solid #f5c2bd', borderRadius:'8px', padding:'10px 12px', marginBottom:'14px', fontSize:'13px', color:'#b42318' }}>
               {profileError}
             </div>
           )}
@@ -124,11 +124,11 @@ export function SettingsForm({ initialEmail, initialPhone }: Props) {
 
       {/* Password card */}
       <div style={cardStyle}>
-        <p style={{ margin: '0 0 16px', fontSize: '15px', fontWeight: 800, color: '#0d2e1e' }}>
+        <p style={{ margin: '0 0 16px', fontSize: '15px', fontWeight: 800, color: '#111827' }}>
           Alterar senha
         </p>
         {pwOk && (
-          <div style={{ background:'#dcfce7', border:'1px solid #bbf7d0', borderRadius:'8px', padding:'10px 14px', marginBottom:'14px', fontSize:'13px', color:'#166534', fontWeight:600 }}>
+          <div style={{ background:'#ecfdf3', border:'1px solid #b7e1c7', borderRadius:'8px', padding:'10px 14px', marginBottom:'14px', fontSize:'13px', color:'#047857', fontWeight:600 }}>
             ✓ Senha alterada com sucesso!
           </div>
         )}
@@ -143,7 +143,7 @@ export function SettingsForm({ initialEmail, initialPhone }: Props) {
               />
               <button type="button" onClick={() => setShowCurrent(v => !v)} style={{
                 position:'absolute', right:'10px', top:'50%', transform:'translateY(-25%)',
-                background:'none', border:'none', cursor:'pointer', color:'#9dbfa9', fontSize:'16px',
+                background:'none', border:'none', cursor:'pointer', color:'#6b7280', fontSize:'16px',
               }}>{showCurrent ? '🙈' : '👁'}</button>
             </div>
           </div>
@@ -157,7 +157,7 @@ export function SettingsForm({ initialEmail, initialPhone }: Props) {
               />
               <button type="button" onClick={() => setShowNext(v => !v)} style={{
                 position:'absolute', right:'10px', top:'50%', transform:'translateY(-25%)',
-                background:'none', border:'none', cursor:'pointer', color:'#9dbfa9', fontSize:'16px',
+                background:'none', border:'none', cursor:'pointer', color:'#6b7280', fontSize:'16px',
               }}>{showNext ? '🙈' : '👁'}</button>
             </div>
           </div>
@@ -169,7 +169,7 @@ export function SettingsForm({ initialEmail, initialPhone }: Props) {
             />
           </div>
           {pwError && (
-            <div style={{ background:'#fee2e2', border:'1px solid #fecaca', borderRadius:'8px', padding:'10px 12px', marginBottom:'14px', fontSize:'13px', color:'#b91c1c' }}>
+            <div style={{ background:'#fef3f2', border:'1px solid #f5c2bd', borderRadius:'8px', padding:'10px 12px', marginBottom:'14px', fontSize:'13px', color:'#b42318' }}>
               {pwError}
             </div>
           )}

@@ -1,3 +1,4 @@
+/** Devolve true só quando o Resend aceitou a mensagem. */
 export async function sendEmail({
   to,
   subject,
@@ -6,11 +7,11 @@ export async function sendEmail({
   to: string
   subject: string
   html: string
-}) {
+}): Promise<boolean> {
   const apiKey = process.env.RESEND_API_KEY
   if (!apiKey) {
     console.error('[sendEmail] RESEND_API_KEY não encontrada')
-    return
+    return false
   }
 
   const res = await fetch('https://api.resend.com/emails', {
@@ -31,4 +32,5 @@ export async function sendEmail({
     const body = await res.text()
     console.error('[sendEmail] Resend erro:', res.status, body)
   }
+  return res.ok
 }

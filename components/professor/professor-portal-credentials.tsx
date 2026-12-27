@@ -42,14 +42,14 @@ export function ProfessorPortalCredentials({ professorId, currentPortalEmail }: 
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base">
-          <KeyRound className="h-4 w-4" style={{ color: '#1e6b40' }} />
+          <KeyRound className="h-4 w-4" style={{ color: '#1d4f8f' }} />
           Acesso ao Portal do Professor
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
-        <p className="text-sm" style={{ color: '#6b8c6b' }}>
+        <p className="text-sm" style={{ color: '#6b7280' }}>
           O professor acessa{' '}
-          <span style={{ fontWeight: 600, color: '#0d2e1e' }}>gestao.desttra.com/professor/login</span>{' '}
+          <span style={{ fontWeight: 600, color: '#111827' }}>gestao.desttra.com/professor/login</span>{' '}
           com estas credenciais.
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -75,7 +75,7 @@ export function ProfessorPortalCredentials({ professorId, currentPortalEmail }: 
         <Button
           onClick={handleSave}
           disabled={loading || (!portalEmail && !newPassword)}
-          style={{ background: '#1e6b40', color: 'white' }}
+          style={{ background: '#111827', color: 'white' }}
         >
           {loading ? 'Salvando...' : 'Salvar credenciais'}
         </Button>

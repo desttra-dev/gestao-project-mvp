@@ -1,11 +1,11 @@
 export const dynamic = 'force-dynamic'
 
 import { createClient } from '@/lib/supabase/server'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Users, GraduationCap, PhoneCall, Clock, Plus } from 'lucide-react'
+import { Plus } from 'lucide-react'
+import { Anel, BolhasDaSemana, LinhaDoDia } from '@/components/painel/graficos'
 import { format, addDays, startOfWeek, endOfWeek } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
-import { toBRT } from '@/lib/date-utils'
+import { horaBRT, toBRT } from '@/lib/date-utils'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { TodayClassRow } from '@/components/today-class-row'
@@ -46,7 +46,7 @@ export default async function DashboardPage() {
       .gte('scheduled_at', todayStartUTC)
       .lt('scheduled_at', todayEndUTC)
       .order('scheduled_at'),
-    supabase.from('classes').select('id, status')
+    supabase.from('classes').select('id, status, scheduled_at')
       .gte('scheduled_at', weekStartUTC).lt('scheduled_at', weekEndUTC),
     supabase.from('classes').select('id, status')
       .gte('scheduled_at', monthStartUTC).lt('scheduled_at', monthEndUTC),
@@ -56,12 +56,32 @@ export default async function DashboardPage() {
       .neq('follow_up', 'none').eq('status', 'ativo'),
   ])
 
-  const todayCount    = todayClasses?.length ?? 0
-  const weekAgendadas = weekClasses?.filter(c => c.status === 'agendada').length ?? 0
-  const monthRealized = monthClasses?.filter(c => c.status === 'realizada').length ?? 0
-  const monthCancelled= monthClasses?.filter(c => c.status === 'cancelada').length ?? 0
+  const hojeAtivas = (todayClasses ?? []).filter(c => c.status !== 'cancelada')
+  const conta = (status: string) => monthClasses?.filter(c => c.status === status).length ?? 0
 
-  const nextClass = (todayClasses ?? []).find(c => c.scheduled_at > nowUTC.toISOString())
+  const semana = Array.from({ length: 7 }, (_, i) => {
+    const data = format(addDays(weekStartBRT, i), 'yyyy-MM-dd')
+    return {
+      data,
+      total: weekClasses?.filter(c =>
+        c.status !== 'cancelada' && c.status !== 'remarcada' && format(toBRT(c.scheduled_at), 'yyyy-MM-dd') === data).length ?? 0,
+    }
+  })
+
+  const hora = (iso: string) => {
+    const [h, m] = horaBRT(iso).split(':').map(Number)
+    return h + m / 60
+  }
+  const blocos = (todayClasses ?? []).map(c => {
+    const inicio = hora(c.scheduled_at)
+    const duracao = c.ends_at ? (Date.parse(c.ends_at) - Date.parse(c.scheduled_at)) / 3600_000 : 1
+    return {
+      id: c.id, professor: c.professor?.name ?? 'Sem professor', aluno: c.student?.name ?? 'Aluno', status: c.status,
+      inicio, fim: Math.min(24, inicio + Math.max(duracao, 0.5)), hora: horaBRT(c.scheduled_at, c.ends_at),
+    }
+  })
+
+  const nextClass = hojeAtivas.find(c => Date.parse(c.scheduled_at) > nowUTC.getTime())
 
   const dateLabel = format(nowBRT, "EEEE, dd 'de' MMMM", { locale: ptBR })
 
@@ -70,159 +90,83 @@ export default async function DashboardPage() {
     .toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').slice(0, 3)
   const thisMonthStudents = (followUpStudents ?? []).filter(s => s.follow_up === curMonthShort)
 
+  const contatos = [
+    ...nextWeekStudents.map(s => ({ ...s, quando: 'Semana que vem' })),
+    ...thisMonthStudents.map(s => ({ ...s, quando: 'Este mês' })),
+  ]
+
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-wrap items-start justify-between gap-3">
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-h1">Dashboard</h1>
-          <p className="text-body capitalize mt-1" style={{ color: '#6b8c6b' }}>{dateLabel}</p>
+          <h1 className="text-h1">Início</h1>
+          <p className="text-body mt-1 first-letter:uppercase">{dateLabel}</p>
         </div>
-        <Link href="/aulas/nova" className="flex-shrink-0">
-          <Button style={{ height: 44 }}>
-            <Plus className="h-4 w-4 mr-2" />
-            Nova Aula
-          </Button>
-        </Link>
+        <Link href="/aulas/nova"><Button><Plus />Nova aula</Button></Link>
       </div>
 
-      {/* Metric cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <Card>
-          <CardContent className="pt-5">
-            <p className="text-label">Aulas hoje</p>
-            <p className="text-3xl font-bold mt-1" style={{ color: '#0d2e1e' }}>{todayCount}</p>
-            {nextClass && (
-              <p className="text-xs mt-1.5" style={{ color: '#1e6b40' }}>
-                Próxima: {format(toBRT(nextClass.scheduled_at), 'HH:mm')}
-              </p>
-            )}
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="pt-5">
-            <p className="text-label">Agendadas na semana</p>
-            <p className="text-3xl font-bold mt-1" style={{ color: '#1e6b40' }}>{weekAgendadas}</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="pt-5">
-            <p className="text-label">Realizadas no mês</p>
-            <p className="text-3xl font-bold mt-1" style={{ color: '#2da862' }}>{monthRealized}</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="pt-5">
-            <p className="text-label">Canceladas no mês</p>
-            <p className="text-3xl font-bold mt-1" style={{ color: '#b91c1c' }}>{monthCancelled}</p>
-          </CardContent>
-        </Card>
+      <section className="cartao">
+        <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="text-h2">
+            {hojeAtivas.length === 0 ? 'Nenhuma aula hoje' : `${hojeAtivas.length} aula${hojeAtivas.length > 1 ? 's' : ''} hoje`}
+          </h2>
+          {nextClass && <span className="text-label">Próxima às <b style={{ color: 'var(--tinta)' }}>{horaBRT(nextClass.scheduled_at)}</b>, {nextClass.student?.name}</span>}
+        </div>
+        {blocos.length > 0
+          ? <LinhaDoDia aulas={blocos} agora={hora(nowUTC.toISOString())} />
+          : <p className="text-body">Quando houver aulas marcadas, elas aparecem aqui por horário e professor.</p>}
+      </section>
+
+      <div className="grid gap-4 lg:grid-cols-2">
+        <section className="cartao">
+          <h2 className="text-h2 mb-4">Aulas desta semana</h2>
+          <BolhasDaSemana dias={semana} hoje={todayBRT} />
+        </section>
+        <section className="cartao">
+          <h2 className="text-h2 mb-4 first-letter:uppercase">Aulas de {format(nowBRT, 'MMMM', { locale: ptBR })}</h2>
+          <Anel rotulo="aulas" partes={[
+            { nome: 'Realizadas', valor: conta('realizada'), cor: 'var(--marca)' },
+            { nome: 'Agendadas',  valor: conta('agendada'),  cor: 'var(--azul2)' },
+            { nome: 'Canceladas', valor: conta('cancelada'), cor: '#f47230' },
+          ]} />
+        </section>
       </div>
 
-      {/* Today's timeline */}
-      <Card>
-        <CardHeader className="pb-3">
-          <CardTitle className="text-h2 flex items-center gap-2">
-            <Clock className="h-5 w-5" style={{ color: '#1e6b40' }} />
-            Aulas de hoje
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          {todayCount === 0 ? (
-            <div className="text-center py-8 space-y-3">
-              <p style={{ color: '#9dbfa9' }}>Sem aulas hoje.</p>
-              <Link href="/aulas/nova">
-                <Button variant="outline" size="sm">
-                  <Plus className="h-3.5 w-3.5 mr-1.5" />
-                  Agendar aula
-                </Button>
-              </Link>
-            </div>
-          ) : (
-            <div className="space-y-2">
-              {(todayClasses ?? []).map(c => (
-                <TodayClassRow key={c.id} aula={c as any} nowIso={nowUTC.toISOString()} />
+      <div className="grid gap-4 lg:grid-cols-[2fr_1fr]">
+        <section className="cartao">
+          <h2 className="text-h2 mb-3">Links de hoje</h2>
+          {(todayClasses ?? []).length === 0
+            ? <p className="text-body">Sem aulas hoje.</p>
+            : <div className="divide-y" style={{ borderColor: 'var(--linha)' }}>
+                {(todayClasses ?? []).map(c => <TodayClassRow key={c.id} aula={c} nowIso={nowUTC.toISOString()} />)}
+              </div>}
+        </section>
+
+        <div className="space-y-4">
+          <div className="grid grid-cols-2 gap-4">
+            <Link href="/alunos" className="cartao hover:bg-gray-50">
+              <p className="text-label">Alunos ativos</p><p className="numero">{totalStudents ?? 0}</p>
+            </Link>
+            <Link href="/professores" className="cartao hover:bg-gray-50">
+              <p className="text-label">Professores</p><p className="numero">{totalProfessors ?? 0}</p>
+            </Link>
+          </div>
+          {contatos.length > 0 && (
+            <section className="cartao">
+              <h2 className="text-h2 mb-2">Contatos pendentes</h2>
+              {contatos.map(s => (
+                <Link key={s.id} href={`/alunos/${s.id}`} className="-mx-2 block rounded-lg px-2 py-2 hover:bg-gray-50">
+                  <span className="flex justify-between gap-2 text-sm">
+                    <b className="font-medium" style={{ color: 'var(--tinta)' }}>{s.name}</b>
+                    <span className="text-label">{s.quando}</span>
+                  </span>
+                  {s.follow_up_notes && <span className="text-label block">{s.follow_up_notes}</span>}
+                </Link>
               ))}
-            </div>
+            </section>
           )}
-        </CardContent>
-      </Card>
-
-      {/* Quick links */}
-      <div className="grid grid-cols-2 gap-4">
-        <Link href="/alunos">
-          <Card className="hover:shadow-sm transition-shadow cursor-pointer">
-            <CardContent className="pt-5">
-              <div className="flex items-center gap-3">
-                <div className="p-2.5 rounded-full" style={{ backgroundColor: '#e8faf0' }}>
-                  <Users className="h-4 w-4" style={{ color: '#1e6b40' }} />
-                </div>
-                <div>
-                  <p className="text-label">Alunos ativos</p>
-                  <p className="text-2xl font-bold" style={{ color: '#0d2e1e' }}>{totalStudents ?? 0}</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        </Link>
-        <Link href="/professores">
-          <Card className="hover:shadow-sm transition-shadow cursor-pointer">
-            <CardContent className="pt-5">
-              <div className="flex items-center gap-3">
-                <div className="p-2.5 rounded-full" style={{ backgroundColor: '#e8faf0' }}>
-                  <GraduationCap className="h-4 w-4" style={{ color: '#2da862' }} />
-                </div>
-                <div>
-                  <p className="text-label">Professores</p>
-                  <p className="text-2xl font-bold" style={{ color: '#0d2e1e' }}>{totalProfessors ?? 0}</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        </Link>
+        </div>
       </div>
-
-      {/* Follow-ups */}
-      {((nextWeekStudents.length) + (thisMonthStudents.length)) > 0 && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-h2 flex items-center gap-2">
-              <PhoneCall className="h-5 w-5" style={{ color: '#1e6b40' }} />
-              Contatos pendentes
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            {nextWeekStudents.length > 0 && (
-              <div>
-                <p className="text-label mb-2" style={{ color: '#b45309' }}>SEMANA QUE VEM</p>
-                <div className="space-y-1">
-                  {nextWeekStudents.map(s => (
-                    <Link key={s.id} href={`/alunos/${s.id}`}
-                      className="flex items-center justify-between p-2 rounded-lg hover:bg-verde-gelo transition-colors">
-                      <p className="text-sm font-semibold" style={{ color: '#0d2e1e' }}>{s.name}</p>
-                      {s.follow_up_notes && <p className="text-xs" style={{ color: '#6b8c6b' }}>{s.follow_up_notes}</p>}
-                    </Link>
-                  ))}
-                </div>
-              </div>
-            )}
-            {thisMonthStudents.length > 0 && (
-              <div>
-                <p className="text-label mb-2" style={{ color: '#1e6b40' }}>ESTE MÊS</p>
-                <div className="space-y-1">
-                  {thisMonthStudents.map(s => (
-                    <Link key={s.id} href={`/alunos/${s.id}`}
-                      className="flex items-center justify-between p-2 rounded-lg hover:bg-verde-gelo transition-colors">
-                      <p className="text-sm font-semibold" style={{ color: '#0d2e1e' }}>{s.name}</p>
-                      {s.follow_up_notes && <p className="text-xs" style={{ color: '#6b8c6b' }}>{s.follow_up_notes}</p>}
-                    </Link>
-                  ))}
-                </div>
-              </div>
-            )}
-          </CardContent>
-        </Card>
-      )}
     </div>
   )
 }

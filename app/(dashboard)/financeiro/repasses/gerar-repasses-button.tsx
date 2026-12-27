@@ -6,6 +6,7 @@ import { createClient } from '@/lib/supabase/client'
 import { Button } from '@/components/ui/button'
 import { Calculator } from 'lucide-react'
 import { toast } from 'sonner'
+import { PORTAL_PROFESSOR_ATIVO } from '@/lib/portal-professor'
 
 interface GerarRepassesButtonProps {
   month: number
@@ -24,13 +25,16 @@ export function GerarRepassesButton({ month, year }: GerarRepassesButtonProps) {
     const startDate = new Date(year, month - 1, 1).toISOString()
     const endDate = new Date(year, month, 0, 23, 59, 59).toISOString()
 
-    const { data: classes, error } = await supabase
+    const realizadas = supabase
       .from('classes')
       .select('teacher_id, level')
       .eq('status', 'realizada')
-      .eq('confirmation_status', 'realizada')
       .gte('scheduled_at', startDate)
       .lte('scheduled_at', endDate)
+    // Sem o portal, vale o "realizada" da gestão; só fica de fora o que o professor já tinha negado
+    const { data: classes, error } = await (PORTAL_PROFESSOR_ATIVO
+      ? realizadas.eq('confirmation_status', 'realizada')
+      : realizadas.or('confirmation_status.is.null,confirmation_status.eq.realizada'))
 
     if (error) { toast.error('Erro ao buscar aulas'); setLoading(false); return }
 

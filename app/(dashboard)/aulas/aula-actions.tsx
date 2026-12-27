@@ -56,7 +56,7 @@ export function AulaActions({ aulaId, status }: AulaActionsProps) {
         </DropdownMenuItem>
         {status !== 'realizada' && (
           <DropdownMenuItem onClick={marcarRealizada}>
-            <CheckCircle className="h-4 w-4 mr-2 text-green-600" />
+            <CheckCircle className="h-4 w-4 mr-2 text-emerald-700" />
             Marcar como Realizada
           </DropdownMenuItem>
         )}

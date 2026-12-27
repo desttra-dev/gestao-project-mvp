@@ -13,8 +13,8 @@ export function MonthSelector({ value, options }: Props) {
         defaultValue={value}
         onChange={e => (e.target.form as HTMLFormElement).submit()}
         style={{
-          padding: '6px 10px', border: '1.5px solid #d4e8d4', borderRadius: '8px',
-          fontSize: '13px', color: '#0d2e1e', background: 'white', cursor: 'pointer', outline: 'none',
+          padding: '6px 10px', border: '1.5px solid #e5e7eb', borderRadius: '8px',
+          fontSize: '13px', color: '#111827', background: 'white', cursor: 'pointer', outline: 'none',
         }}
       >
         {options.map(o => (

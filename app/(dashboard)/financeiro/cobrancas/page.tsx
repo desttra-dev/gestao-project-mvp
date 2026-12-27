@@ -40,8 +40,8 @@ export default async function CobrancasPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Cobranças</h1>
-          <p className="text-sm text-slate-500 mt-1">
+          <h1 className="text-h1">Cobranças</h1>
+          <p className="text-sm text-gray-500 mt-1">
             Pendente: <strong className="text-orange-600">R$ {totalPendenteBRL.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</strong>
             {totalPendenteEUR > 0 && <> · <strong className="text-orange-600">€ {totalPendenteEUR.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</strong></>}
           </p>
@@ -71,7 +71,7 @@ export default async function CobrancasPage() {
             <TableBody>
               {(charges ?? []).length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={7} className="text-center text-slate-400 py-12">
+                  <TableCell colSpan={7} className="text-center text-gray-400 py-12">
                     Nenhuma cobrança registrada ainda.
                   </TableCell>
                 </TableRow>
@@ -85,10 +85,10 @@ export default async function CobrancasPage() {
                         : `€ ${c.amount.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`
                       }
                     </TableCell>
-                    <TableCell className="whitespace-nowrap text-slate-500">
+                    <TableCell className="whitespace-nowrap text-gray-500">
                       {format(new Date(c.due_date), 'dd/MM/yyyy', { locale: ptBR })}
                     </TableCell>
-                    <TableCell className="text-slate-500">{c.period_reference}</TableCell>
+                    <TableCell className="text-gray-500">{c.period_reference}</TableCell>
                     <TableCell>
                       {c.payment_method ? (
                         <Badge variant="outline">{methodLabels[c.payment_method]}</Badge>

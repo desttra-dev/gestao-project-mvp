@@ -90,6 +90,9 @@ export interface Class {
   price: number | null
   notes: string | null
   series_id: string | null
+  meet_space_name?: string | null
+  meet_join_url?: string | null
+  zoom_join_url?: string | null
   created_at: string
   student?: Student
   professor?: Professor

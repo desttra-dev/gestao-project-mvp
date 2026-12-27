@@ -45,9 +45,9 @@ export default async function AulasPage({
         <div>
           <h1 className="text-h1">Aulas</h1>
           <p className="text-body mt-1">
-            <span style={{ color: '#1e6b40', fontWeight: 600 }}>{agendadas} agendadas</span>
+            <span style={{ color: '#1d4f8f', fontWeight: 600 }}>{agendadas} agendadas</span>
             {' · '}
-            <span style={{ color: '#6b8c6b' }}>{total} no total</span>
+            <span style={{ color: '#6b7280' }}>{total} no total</span>
           </p>
         </div>
         <div style={{ display: 'flex', gap: '8px', flexShrink: 0 }}>

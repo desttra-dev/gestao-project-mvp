@@ -35,7 +35,7 @@ export function RepasseActions({ payoutId, status }: { payoutId: string; status:
       <DropdownMenuContent align="end">
         {status === 'pendente' ? (
           <DropdownMenuItem onClick={() => updateStatus('pago')}>
-            <CheckCircle className="h-4 w-4 mr-2 text-green-600" />
+            <CheckCircle className="h-4 w-4 mr-2 text-emerald-700" />
             Marcar como Pago
           </DropdownMenuItem>
         ) : (

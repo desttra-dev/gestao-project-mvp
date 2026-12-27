@@ -1,7 +1,13 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { AulasCalendar } from '@/components/aulas-calendar'
+import dynamic from 'next/dynamic'
+
+// Só no navegador: os horários dependem do fuso de quem está vendo
+const AulasCalendar = dynamic(() => import('@/components/aulas-calendar').then(m => m.AulasCalendar), {
+  ssr: false,
+  loading: () => <div style={{ height: 640 }} />,
+})
 
 interface ClassItem {
   id: string
@@ -11,6 +17,7 @@ interface ClassItem {
   level: string
   subject?: string | null
   series_id?: string | null
+  meet_join_url?: string | null
   zoom_join_url?: string | null
   student: { name: string } | null
   professor: { name: string } | null
@@ -42,9 +49,9 @@ export function AulasView({ classes, professors, professorId }: AulasViewProps) 
             onChange={e => router.push(buildHref(e.target.value))}
             className="rounded-lg px-3 py-1.5 text-sm font-medium"
             style={{
-              backgroundColor: '#f5f7f5',
-              border: '1px solid #d4e8d4',
-              color: professorId ? '#1e6b40' : '#6b8c6b',
+              backgroundColor: '#f3f4f6',
+              border: '1px solid #e5e7eb',
+              color: professorId ? '#1d4f8f' : '#6b7280',
               outline: 'none',
             }}
           >

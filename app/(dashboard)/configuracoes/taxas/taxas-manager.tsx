@@ -39,12 +39,12 @@ export function TaxasManager({ rate, levelLabel }: TaxasManagerProps) {
   return (
     <Card>
       <CardHeader className="pb-2">
-        <CardTitle className="text-sm font-medium text-slate-600">{levelLabel}</CardTitle>
+        <CardTitle className="text-sm font-medium text-gray-600">{levelLabel}</CardTitle>
       </CardHeader>
       <CardContent>
         {editing ? (
           <div className="flex items-center gap-2">
-            <span className="text-slate-500 text-sm">R$</span>
+            <span className="text-gray-500 text-sm">R$</span>
             <Input
               type="number"
               step="0.01"
@@ -61,7 +61,7 @@ export function TaxasManager({ rate, levelLabel }: TaxasManagerProps) {
           </div>
         ) : (
           <div className="flex items-center justify-between">
-            <span className="text-2xl font-bold text-slate-900">
+            <span className="text-h1">
               R$ {rate.rate_brl.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
             </span>
             <Button variant="ghost" size="sm" className="h-8 w-8 p-0" onClick={() => setEditing(true)}>
@@ -69,7 +69,7 @@ export function TaxasManager({ rate, levelLabel }: TaxasManagerProps) {
             </Button>
           </div>
         )}
-        <p className="text-xs text-slate-400 mt-1">por aula</p>
+        <p className="text-xs text-gray-400 mt-1">por aula</p>
       </CardContent>
     </Card>
   )

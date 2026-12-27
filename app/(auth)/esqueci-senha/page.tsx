@@ -34,14 +34,14 @@ export default function EsqueciSenhaAdminPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-50 p-4">
+    <div className="min-h-screen flex items-center justify-center bg-white p-4">
       <div className="w-full max-w-sm">
         <div className="flex flex-col items-center mb-8">
-          <div className="bg-slate-900 text-white p-3 rounded-xl mb-4">
+          <div className="bg-gray-900 text-white p-3 rounded-xl mb-4">
             <GraduationCap className="h-7 w-7" />
           </div>
-          <h1 className="text-2xl font-bold text-slate-900">Desttra Educação</h1>
-          <p className="text-sm text-slate-500 mt-1">Sistema de Gestão</p>
+          <h1 className="text-2xl font-bold text-gray-900">Desttra Educação</h1>
+          <p className="text-sm text-gray-500 mt-1">Sistema de Gestão</p>
         </div>
 
         <Card>
@@ -57,7 +57,7 @@ export default function EsqueciSenhaAdminPage() {
             {sent ? (
               <div className="space-y-4 text-center">
                 <p className="text-4xl">📧</p>
-                <p className="text-sm text-slate-600 leading-relaxed">
+                <p className="text-sm text-gray-600 leading-relaxed">
                   Se o email estiver cadastrado, você receberá um link para redefinir sua senha. Verifique também a caixa de spam.
                 </p>
                 <Link href="/login">
@@ -79,8 +79,8 @@ export default function EsqueciSenhaAdminPage() {
                 <Button type="submit" className="w-full" disabled={loading}>
                   {loading ? 'Enviando...' : 'Enviar link'}
                 </Button>
-                <p className="text-center text-sm text-slate-500">
-                  <Link href="/login" className="text-slate-700 font-medium hover:underline">
+                <p className="text-center text-sm text-gray-500">
+                  <Link href="/login" className="text-gray-700 font-medium hover:underline">
                     ← Voltar ao login
                   </Link>
                 </p>

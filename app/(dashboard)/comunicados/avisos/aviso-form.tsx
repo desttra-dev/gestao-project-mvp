@@ -52,10 +52,10 @@ export function AvisoForm({ aviso, onClose }: AvisoFormProps) {
       }}>
         {/* Header */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '20px 24px', borderBottom: '1px solid #f0f0f0' }}>
-          <h2 style={{ margin: 0, fontSize: '16px', fontWeight: 700, color: '#0d2e1e' }}>
+          <h2 style={{ margin: 0, fontSize: '16px', fontWeight: 700, color: '#111827' }}>
             {aviso ? 'Editar aviso' : 'Novo aviso'}
           </h2>
-          <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#6b8c6b', padding: '4px' }}>
+          <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#6b7280', padding: '4px' }}>
             <X size={18} />
           </button>
         </div>
@@ -63,7 +63,7 @@ export function AvisoForm({ aviso, onClose }: AvisoFormProps) {
         {/* Body */}
         <div style={{ padding: '24px' }}>
           <div style={{ marginBottom: '16px' }}>
-            <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#6b8c6b', marginBottom: '6px' }}>
+            <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#6b7280', marginBottom: '6px' }}>
               Título
             </label>
             <Input
@@ -75,7 +75,7 @@ export function AvisoForm({ aviso, onClose }: AvisoFormProps) {
           </div>
 
           <div style={{ marginBottom: '16px' }}>
-            <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#6b8c6b', marginBottom: '6px' }}>
+            <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#6b7280', marginBottom: '6px' }}>
               Texto do aviso
             </label>
             <textarea
@@ -85,13 +85,13 @@ export function AvisoForm({ aviso, onClose }: AvisoFormProps) {
               rows={5}
               maxLength={1000}
               style={{
-                width: '100%', borderRadius: '8px', border: '1px solid #e2e8f0',
+                width: '100%', borderRadius: '8px', border: '1px solid #e5e7eb',
                 padding: '10px 12px', fontSize: '14px', resize: 'vertical',
-                fontFamily: 'inherit', color: '#0d2e1e', outline: 'none',
+                fontFamily: 'inherit', color: '#111827', outline: 'none',
                 boxSizing: 'border-box',
               }}
             />
-            <p style={{ margin: '4px 0 0', fontSize: '11px', color: '#9dbfa9', textAlign: 'right' }}>
+            <p style={{ margin: '4px 0 0', fontSize: '11px', color: '#6b7280', textAlign: 'right' }}>
               {body.length}/1000
             </p>
           </div>
@@ -101,9 +101,9 @@ export function AvisoForm({ aviso, onClose }: AvisoFormProps) {
               type="checkbox"
               checked={pinned}
               onChange={e => setPinned(e.target.checked)}
-              style={{ width: '16px', height: '16px', accentColor: '#1e6b40' }}
+              style={{ width: '16px', height: '16px', accentColor: '#1d4f8f' }}
             />
-            <span style={{ fontSize: '13px', color: '#0d2e1e' }}>
+            <span style={{ fontSize: '13px', color: '#111827' }}>
               📌 Fixar este aviso no topo do portal
             </span>
           </label>

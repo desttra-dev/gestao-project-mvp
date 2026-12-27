@@ -1,5 +1,6 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
+import { PORTAL_PROFESSOR_ATIVO } from '@/lib/portal-professor'
 
 async function verifyProfessorCookie(token: string): Promise<boolean> {
   try {
@@ -31,7 +32,7 @@ export async function proxy(request: NextRequest) {
 
   // ── Rotas do portal do professor ──────────────────────────────────────────
   // Só rotas /professor e /professor/* — NÃO /professores (área admin)
-  const isProfessorPortal = /^\/professor(\/|$)/.test(pathname) || pathname.startsWith('/api/professor')
+  const isProfessorPortal = /^\/professor(\/|$)/.test(pathname) || /^\/api\/professor(\/|$)/.test(pathname)
   // Rotas públicas do portal (sem cookie)
   const isProfessorPublic = pathname === '/professor/login'
     || pathname === '/professor/esqueci-senha'
@@ -40,6 +41,13 @@ export async function proxy(request: NextRequest) {
     || pathname === '/api/professor/logout'
     || pathname === '/api/professor/forgot-password'
     || pathname === '/api/professor/reset-password'
+
+  if (isProfessorPortal && !PORTAL_PROFESSOR_ATIVO) {
+    // Vale também para quem já estava com a sessão aberta
+    return pathname.startsWith('/api/')
+      ? NextResponse.json({ error: 'Portal dos professores suspenso' }, { status: 403 })
+      : NextResponse.rewrite(new URL('/acesso-suspenso', request.url))
+  }
 
   if (isProfessorPortal) {
     if (isProfessorPublic) return NextResponse.next()

@@ -26,8 +26,8 @@ export default async function PlanosPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Planos</h1>
-          <p className="text-sm text-slate-500 mt-1">Gerencie os planos e pacotes disponíveis</p>
+          <h1 className="text-h1">Planos</h1>
+          <p className="text-sm text-gray-500 mt-1">Gerencie os planos e pacotes disponíveis</p>
         </div>
         <PlanosManager plans={plans ?? []} />
       </div>
@@ -48,7 +48,7 @@ export default async function PlanosPage() {
             <TableBody>
               {(plans ?? []).length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={6} className="text-center text-slate-400 py-12">
+                  <TableCell colSpan={6} className="text-center text-gray-400 py-12">
                     Nenhum plano cadastrado.
                   </TableCell>
                 </TableRow>
@@ -61,8 +61,8 @@ export default async function PlanosPage() {
                         {p.country === 'BR' ? '🇧🇷 Brasil' : '🇪🇺 Europa'}
                       </Badge>
                     </TableCell>
-                    <TableCell className="text-slate-500">{typeLabels[p.type] ?? p.type}</TableCell>
-                    <TableCell className="text-slate-500">{p.classes_per_month ?? '—'}</TableCell>
+                    <TableCell className="text-gray-500">{typeLabels[p.type] ?? p.type}</TableCell>
+                    <TableCell className="text-gray-500">{p.classes_per_month ?? '—'}</TableCell>
                     <TableCell className="font-semibold">
                       {p.currency === 'BRL'
                         ? `R$ ${p.price.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`
