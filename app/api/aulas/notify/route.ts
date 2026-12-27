@@ -117,7 +117,7 @@ export async function POST(request: Request) {
       <tr>
         <td style="padding:16px 32px;border-top:1px solid #e8f0e8;background:#fafcfa;">
           <p style="margin:0;color:#9dbfa9;font-size:11px;">
-            Email automático da plataforma Desttra. Dúvidas: gestao@desttra.com
+            Email automático da plataforma Desttra. Dúvidas: aulas@desttraeducacao.com
           </p>
         </td>
       </tr>

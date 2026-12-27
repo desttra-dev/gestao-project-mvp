@@ -1,3 +1,5 @@
+import { EMAIL_AULAS } from '@/lib/email-layout'
+
 /** Devolve true só quando o Resend aceitou a mensagem. */
 export async function sendEmail({
   to,
@@ -21,7 +23,7 @@ export async function sendEmail({
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
-      from: 'Desttra Educação <noreply@desttra.com>',
+      from: `Desttra Educação <${EMAIL_AULAS}>`,
       to,
       subject,
       html,
