@@ -2,42 +2,36 @@
 
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
-import { useState } from 'react'
-import {
-  LayoutDashboard, Users, GraduationCap, CalendarDays, Clapperboard,
-  BookCheck, Percent, LogOut, Menu, PanelLeft, X, type LucideIcon,
-} from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { LogOut, Menu, PanelLeft, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { itemAtivo, MENU, type Avisos } from '@/lib/menu-unico'
 import { createClient } from '@/lib/supabase/client'
 
-const GRUPOS: { titulo: string | null; itens: { label: string; href: string; icon: LucideIcon }[] }[] = [
-  { titulo: null, itens: [
-    { label: 'Início', href: '/', icon: LayoutDashboard },
-  ] },
-  { titulo: 'Aulas', itens: [
-    { label: 'Agenda',    href: '/aulas',     icon: CalendarDays },
-    { label: 'Gravações', href: '/gravacoes', icon: Clapperboard },
-  ] },
-  { titulo: 'Pessoas', itens: [
-    { label: 'Alunos',      href: '/alunos',      icon: Users },
-    { label: 'Professores', href: '/professores', icon: GraduationCap },
-  ] },
-  { titulo: 'Configurações', itens: [
-    { label: 'Planos',           href: '/configuracoes/planos', icon: BookCheck },
-    { label: 'Taxas de repasse', href: '/configuracoes/taxas',  icon: Percent },
-  ] },
-]
-
 /** Menu lateral, barra do topo e área da tela. `fechado` vem do cookie, para não piscar ao abrir. */
-export function Moldura({ fechado: inicial, children }: { fechado: boolean; children: React.ReactNode }) {
+export function Moldura({ fechado: inicial, crm, children }: { fechado: boolean; crm: boolean; children: React.ReactNode }) {
   const pathname = usePathname()
   const router   = useRouter()
   const [fechado, setFechado] = useState(inicial)
   const [aberto, setAberto]   = useState(false) // só no celular
 
-  const ativo = (href: string) => href === '/' ? pathname === '/' : pathname.startsWith(href)
-  const grupo = GRUPOS.find(g => g.itens.some(i => ativo(i.href)))
-  const tela  = grupo?.itens.find(i => ativo(i.href))
+  const [avisos, setAvisos]   = useState<Avisos | null>(null)
+
+  // Mensagens não lidas e tarefas do dia, para os números do menu
+  useEffect(() => {
+    if (!crm) return
+    const buscar = () => {
+      if (document.visibilityState !== 'visible') return
+      fetch('/api/resumo', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(a => a && setAvisos(a)).catch(() => {})
+    }
+    buscar()
+    const t = setInterval(buscar, 60_000)
+    return () => clearInterval(t)
+  }, [crm])
+
+  const grupos = crm ? MENU : MENU.map(g => ({ ...g, itens: g.itens.filter(i => i.sistema === 'gestao') })).filter(g => g.itens.length)
+  const tela   = itemAtivo(pathname)
+  const grupo  = grupos.find(g => g.itens.some(i => i === tela))
 
   const alternar = () => {
     document.cookie = `menu=${fechado ? 'aberto' : 'fechado'}; path=/; max-age=31536000; samesite=lax`
@@ -60,15 +54,22 @@ export function Moldura({ fechado: inicial, children }: { fechado: boolean; chil
         </div>
 
         <nav aria-label="Menu">
-          {GRUPOS.map((g, i) => (
+          {grupos.map((g, i) => (
             <div key={i} className="grupo">
               {g.titulo && <div className="grupo-titulo rotulo">{g.titulo}</div>}
-              {g.itens.map(({ label, href, icon: Icone }) => (
-                <Link key={href} href={href} title={label} onClick={() => setAberto(false)}
-                  className={cn('nav', ativo(href) && 'ativo')} aria-current={ativo(href) ? 'page' : undefined}>
-                  <Icone aria-hidden /><span className="rotulo">{label}</span>
-                </Link>
-              ))}
+              {g.itens.map(item => {
+                const { label, href, icon: Icone, sistema, aviso } = item
+                const n = aviso ? avisos?.[aviso] ?? 0 : 0
+                const props = {
+                  href, title: label, onClick: () => setAberto(false),
+                  className: cn('nav', item === tela && 'ativo'), 'aria-current': item === tela ? 'page' as const : undefined,
+                }
+                const dentro = <><Icone aria-hidden /><span className="rotulo">{label}</span>{n > 0 && <span className="aviso">{n > 99 ? '99+' : n}</span>}</>
+                // As telas do CRM são de outro sistema: precisam de link comum, com carregamento completo
+                return sistema === 'gestao'
+                  ? <Link key={href} {...props}>{dentro}</Link>
+                  : <a key={href} {...props}>{dentro}</a>
+              })}
             </div>
           ))}
         </nav>

@@ -127,7 +127,7 @@
   .trilho {
     flex: 0 0 232px; width: 232px; height: 100vh; position: sticky; top: 0; z-index: 30;
     display: flex; flex-direction: column; background: #fff; border-right: 1px solid var(--linha);
-    padding: 16px 12px; overflow: hidden auto; transition: width .2s ease, flex-basis .2s ease;
+    padding: 16px 12px; overflow: hidden auto; scrollbar-width: thin; transition: width .2s ease, flex-basis .2s ease;
   }
   .marca { display: flex; align-items: center; gap: 11px; height: 44px; padding: 0 7px; margin-bottom: 8px; white-space: nowrap; font-size: 14px; color: var(--suave); line-height: 1.25; }
   .marca b { color: var(--tinta); font-weight: 600; display: block; }
@@ -139,6 +139,8 @@
   .nav:hover { background: var(--fundo); color: var(--tinta); }
   .nav.ativo { background: var(--tinta); color: #fff; }
   .nav svg { flex: 0 0 18px; width: 18px; height: 18px; }
+  .nav { position: relative; }
+  .aviso { margin-left: auto; min-width: 20px; padding: 0 6px; border-radius: 10px; background: var(--marca); color: #fff; font-size: 11px; font-weight: 600; line-height: 20px; text-align: center; }
   .trilho-pe { margin-top: auto; border-top: 1px solid var(--linha); padding-top: 10px; }
   .rotulo { transition: opacity .2s ease; overflow: hidden; text-overflow: ellipsis; }
   .area { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; }
@@ -147,9 +149,19 @@
   .conteudo { padding: 28px 36px 48px; max-width: 1240px; width: 100%; }
   .so-celular { display: none; }
 
+  /* Janela baixa: menu mais junto, para caber sem rolar */
+  @media (max-height: 900px) {
+    .nav { height: 33px; }
+    .grupo { padding: 5px 0; }
+    .marca { margin-bottom: 2px; }
+    .trilho { padding: 10px 12px; }
+    .trilho-pe { padding-top: 5px; }
+  }
+
   @media (min-width: 1024px) {
     .menu-fechado .trilho { flex-basis: 68px; width: 68px; }
     .menu-fechado .rotulo { opacity: 0; }
+    .menu-fechado .aviso { position: absolute; top: 2px; right: 2px; }
   }
   @media (max-width: 1023px) {
     .so-celular { display: inline-flex; }
