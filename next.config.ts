@@ -22,6 +22,13 @@ const nextConfig: NextConfig = {
   // "OS can't spawn worker thread: Resource temporarily unavailable".
   experimental: {
     cpus: 2,
+    // Arquivos enviados pelo WhatsApp (até 16 MB) passam por aqui a caminho do CRM
+    proxyClientMaxBodySize: '20mb',
+  },
+  // Arquivos de tela do CRM (as páginas passam pelo proxy.ts, que confere o login)
+  async rewrites() {
+    const crm = process.env.CRM_ORIGEM || 'https://educacrm.desttra.com'
+    return [{ source: '/crm-static/:path+', destination: `${crm}/crm-static/:path+` }]
   },
   async headers() {
     return [

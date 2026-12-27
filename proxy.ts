@@ -1,6 +1,7 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 import { PORTAL_PROFESSOR_ATIVO } from '@/lib/portal-professor'
+import { assinarAcesso, crmLigado, crmOrigem, ehApiCrm, ehCrm } from '@/lib/crm'
 
 async function verifyProfessorCookie(token: string): Promise<boolean> {
   try {
@@ -89,6 +90,11 @@ export async function proxy(request: NextRequest) {
   const isPublicApi = pathname.startsWith('/api/zoom/webhook')
     || pathname.startsWith('/api/cron/')
 
+  const telaCrm = crmLigado() && ehCrm(pathname)
+  if (!user && telaCrm && ehApiCrm(pathname)) {
+    return NextResponse.json({ error: 'Entre de novo' }, { status: 401 })
+  }
+
   if (!user && !isAuthPage && !isPublicApi) {
     const url = request.nextUrl.clone()
     url.pathname = '/login'
@@ -101,9 +107,20 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(url)
   }
 
+  // ── Telas do CRM, no mesmo endereço ───────────────────────────────────────
+  if (user && telaCrm) {
+    const headers = new Headers(request.headers)
+    headers.set('x-gestao-acesso', assinarAcesso(user.email ?? ''))
+    // O CRM não precisa (nem deve) receber a sessão da gestão
+    headers.set('cookie', request.cookies.get('menu')?.value === 'fechado' ? 'menu=fechado' : 'menu=aberto')
+    const resposta = NextResponse.rewrite(new URL(pathname + request.nextUrl.search, crmOrigem()), { request: { headers } })
+    supabaseResponse.cookies.getAll().forEach(c => resposta.cookies.set(c))
+    return resposta
+  }
+
   return supabaseResponse
 }
 
 export const config = {
-  matcher: ['/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)'],
+  matcher: ['/((?!_next/static|_next/image|crm-static/|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)'],
 }
