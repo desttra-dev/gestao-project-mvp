@@ -1,6 +1,9 @@
 // Modelo único dos e-mails, no mesmo visual do sistema (branco, texto escuro, azul).
 
+/** Recebe as cópias e os avisos internos. */
 export const EMAIL_GESTAO = 'gestao@desttra.com'
+/** Remetente e contato que professores, alunos e responsáveis veem. */
+export const EMAIL_AULAS = 'aulas@desttraeducacao.com'
 
 export function esc(s: string | null | undefined): string {
   return (s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
@@ -56,7 +59,7 @@ export function emailLayout({ title, greeting, bodyHtml }: {
         ${bodyHtml}
       </td></tr>
       <tr><td style="padding:16px 32px;border-top:1px solid #eef0f2;color:#6b7280;font-size:12px;">
-        E-mail automático. Dúvidas: ${EMAIL_GESTAO}
+        E-mail automático. Dúvidas: ${EMAIL_AULAS}
       </td></tr>
     </table>
   </td></tr>

@@ -532,7 +532,7 @@ export default async function AjudaPage() {
             <p style={{ margin: '0 0 4px', fontSize: '16px', fontWeight: 800, color: '#047857' }}>Ainda tem dúvidas?</p>
             <p style={{ margin: 0, fontSize: '13px', color: '#374151' }}>
               Entre em contato com a gestão pelo e-mail{' '}
-              <a href="mailto:gestao@desttra.com" style={{ color: '#1d4f8f', fontWeight: 600 }}>gestao@desttra.com</a>
+              <a href="mailto:aulas@desttraeducacao.com" style={{ color: '#1d4f8f', fontWeight: 600 }}>aulas@desttraeducacao.com</a>
             </p>
           </div>
         </section>

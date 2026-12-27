@@ -12,7 +12,7 @@ export async function GET() {
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
-      from: 'Desttra Educação <noreply@desttra.com>',
+      from: 'Desttra Educação <aulas@desttraeducacao.com>',
       to: 'gestao@desttra.com',
       subject: 'Teste de email — Desttra',
       html: '<p>Se você está lendo isso, o fetch direto está funcionando.</p>',
