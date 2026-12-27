@@ -2,7 +2,6 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { createClient } from '@/lib/supabase/client'
 import { GraduationCap } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -10,7 +9,6 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 
 export default function EsqueciSenhaAdminPage() {
-  const supabase = createClient()
   const [email, setEmail]     = useState('')
   const [loading, setLoading] = useState(false)
   const [sent, setSent]       = useState(false)
@@ -20,16 +18,15 @@ export default function EsqueciSenhaAdminPage() {
     e.preventDefault()
     setError('')
     setLoading(true)
-    const baseUrl = typeof window !== 'undefined' ? window.location.origin : 'https://gestao.desttra.com'
-    const { error: supaErr } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-      redirectTo: `${baseUrl}/redefinir-senha`,
-    })
-    if (supaErr) {
-      setError('Erro ao enviar email. Tente novamente.')
-      setLoading(false)
-      return
+    try {
+      const res = await fetch('/api/esqueci-senha', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email }),
+      })
+      if (res.ok) setSent(true)
+      else setError((await res.json()).error)
+    } catch {
+      setError('Não foi possível enviar agora. Tente de novo.')
     }
-    setSent(true)
     setLoading(false)
   }
 
@@ -58,7 +55,7 @@ export default function EsqueciSenhaAdminPage() {
               <div className="space-y-4 text-center">
                 <p className="text-4xl">📧</p>
                 <p className="text-sm text-gray-600 leading-relaxed">
-                  Se o email estiver cadastrado, você receberá um link para redefinir sua senha. Verifique também a caixa de spam.
+                  Se o email estiver cadastrado, você receberá um link para redefinir sua senha, enviado por aulas@desttraeducacao.com. Verifique também o spam e a aba Promoções.
                 </p>
                 <Link href="/login">
                   <Button variant="outline" className="w-full">Voltar ao login</Button>
