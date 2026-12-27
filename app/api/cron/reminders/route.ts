@@ -2,105 +2,34 @@ export const dynamic = 'force-dynamic'
 
 import { createServiceClient } from '@/lib/supabase/service'
 import { sendEmail } from '@/lib/email'
+import { emailButton, emailDetails, emailLayout, emailNotice, esc } from '@/lib/email-layout'
+import { linkDaAula } from '@/lib/aula-link'
+import { levelLabels, subjectLabels } from '@/lib/labels'
 import { format } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
-
-const levelLabels: Record<string, string> = {
-  fundamental: 'Fundamental', medio: 'Médio',
-  superior: 'Superior', internacional: 'Internacional',
-}
-const subjectLabels: Record<string, string> = {
-  matematica: 'Matemática', fisica: 'Física', quimica: 'Química',
-  portugues: 'Português', historia: 'História', geografia: 'Geografia',
-  filosofia: 'Filosofia', redacao: 'Redação', sociologia: 'Sociologia',
-}
-
-function esc(s: string | null | undefined): string {
-  return (s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')
-}
 
 function toBRT(iso: string) {
   return new Date(new Date(iso).getTime() - 3 * 60 * 60 * 1000)
 }
 
 function reminderEmail({
-  greeting, intro, studentName, professorName, levelLabel, subjectLabel, dateStr, timeStr, zoomUrl,
+  greeting, intro, studentName, professorName, levelLabel, subjectLabel, dateStr, timeStr, link,
 }: {
   greeting: string; intro: string; studentName: string; professorName: string
-  levelLabel: string; subjectLabel: string | null; dateStr: string; timeStr: string; zoomUrl: string | null
+  levelLabel: string; subjectLabel: string | null; dateStr: string; timeStr: string
+  link: ReturnType<typeof linkDaAula>
 }) {
-  const zoomBlock = zoomUrl ? `
-    <div style="text-align:center;padding:20px 0 8px;">
-      <a href="${esc(zoomUrl)}" target="_blank"
-         style="display:inline-block;background:#2D8CFF;color:white;text-decoration:none;
-                padding:14px 40px;border-radius:10px;font-size:15px;font-weight:700;">
-        Entrar no Zoom
-      </a>
-      <p style="margin:12px 0 0;font-size:11px;word-break:break-all;">
-        <a href="${esc(zoomUrl)}" style="color:#2D8CFF;text-decoration:underline;">${esc(zoomUrl)}</a>
-      </p>
-    </div>` : `
-    <div style="background:#fff8e1;border:1px solid #ffe082;border-radius:8px;padding:12px 16px;margin-top:16px;">
-      <p style="margin:0;color:#7a5800;font-size:13px;">
-        ⚠️ Link do Zoom ainda não disponível. Entre em contato com a gestão.
-      </p>
-    </div>`
-
-  return `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"/></head>
-<body style="margin:0;padding:0;background:#f0f4f0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;">
-<table width="100%" cellpadding="0" cellspacing="0" style="background:#f0f4f0;padding:40px 16px;">
-  <tr><td align="center">
-    <table width="520" cellpadding="0" cellspacing="0"
-           style="background:white;border-radius:16px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,0.08);">
-      <tr>
-        <td style="background:linear-gradient(135deg,#1e6b40,#2da862);padding:24px 36px;text-align:center;">
-          <p style="margin:0;color:white;font-size:20px;font-weight:800;">Desttra Educação</p>
-          <p style="margin:6px 0 0;color:#a7d4b8;font-size:13px;">🔔 Lembrete de aula</p>
-        </td>
-      </tr>
-      <tr>
-        <td style="padding:28px 36px;">
-          <p style="margin:0 0 6px;color:#6b8c6b;font-size:13px;">${greeting}</p>
-          <p style="margin:0 0 20px;color:#0d2e1e;font-size:16px;font-weight:700;line-height:1.4;">
-            ${intro}
-          </p>
-          <table width="100%" cellpadding="0" cellspacing="0"
-                 style="background:#f8fdf9;border-radius:10px;padding:16px 20px;margin-bottom:20px;border:1px solid #e0f0e6;">
-            <tr>
-              <td style="padding:4px 0;color:#6b8c6b;font-size:13px;width:90px;">Aluno</td>
-              <td style="padding:4px 0;color:#0d2e1e;font-size:13px;font-weight:600;">${esc(studentName)}</td>
-            </tr>
-            <tr>
-              <td style="padding:4px 0;color:#6b8c6b;font-size:13px;">Professor</td>
-              <td style="padding:4px 0;color:#0d2e1e;font-size:13px;">${esc(professorName)}</td>
-            </tr>
-            <tr>
-              <td style="padding:4px 0;color:#6b8c6b;font-size:13px;">Nível</td>
-              <td style="padding:4px 0;color:#0d2e1e;font-size:13px;">${esc(levelLabel)}${subjectLabel ? ` · ${esc(subjectLabel)}` : ''}</td>
-            </tr>
-            <tr>
-              <td style="padding:4px 0;color:#6b8c6b;font-size:13px;">Data</td>
-              <td style="padding:4px 0;color:#0d2e1e;font-size:13px;text-transform:capitalize;">${esc(dateStr)}</td>
-            </tr>
-            <tr>
-              <td style="padding:4px 0;color:#6b8c6b;font-size:13px;">Horário</td>
-              <td style="padding:4px 0;color:#1e6b40;font-size:15px;font-weight:800;">${esc(timeStr)}</td>
-            </tr>
-          </table>
-          ${zoomBlock}
-        </td>
-      </tr>
-      <tr>
-        <td style="padding:16px 36px;border-top:1px solid #e8f0e8;background:#fafcfa;text-align:center;">
-          <p style="margin:0;color:#9dbfa9;font-size:11px;">
-            Lembrete automático · Desttra Educação · gestao@desttra.com
-          </p>
-        </td>
-      </tr>
-    </table>
-  </td></tr>
-</table>
-</body></html>`
+  return emailLayout({
+    title: 'Sua aula começa em 2 horas',
+    greeting,
+    bodyHtml: `<p style="margin:0 0 20px;">${intro}</p>
+      ${emailDetails([
+        ['Aluno', studentName], ['Professor', professorName], ['Matéria', subjectLabel], ['Nível', levelLabel],
+        ['Data', dateStr], ['Horário', timeStr],
+      ])}
+      ${link ? emailButton(`Entrar no ${link.nome}`, link.url)
+        : emailNotice('O link da aula ainda não está disponível. Fale com a gestão.')}`,
+  })
 }
 
 export async function GET(request: Request) {
@@ -129,7 +58,7 @@ export async function GET(request: Request) {
   const { data: classes, error } = await supabase
     .from('classes')
     .select(`
-      id, scheduled_at, ends_at, level, subject, zoom_join_url,
+      id, scheduled_at, ends_at, level, subject, meet_join_url, zoom_join_url,
       student:students(name, email, responsible_name, responsible_email),
       professor:professors(name, email)
     `)
@@ -167,7 +96,7 @@ export async function GET(request: Request) {
 
       const levelLabel   = levelLabels[(cls.level as string)] ?? (cls.level as string)
       const subjectLabel = cls.subject ? (subjectLabels[cls.subject as string] ?? (cls.subject as string)) : null
-      const zoomUrl      = cls.zoom_join_url as string | null
+      const link         = linkDaAula(cls)
 
       const emailJobs: Promise<unknown>[] = []
 
@@ -182,11 +111,11 @@ export async function GET(request: Request) {
           to: recipientEmail,
           subject: `🔔 Lembrete: aula em 2 horas — ${format(startBRT, 'HH:mm')}`,
           html: reminderEmail({
-            greeting: `Olá, <strong style="color:#0d2e1e;">${esc(recipientName)}</strong>`,
+            greeting: `Olá, <strong>${esc(recipientName)}</strong>`,
             intro: `Sua aula começa em aproximadamente 2 horas!`,
             studentName:  student?.name ?? '—',
             professorName: professor?.name ?? '—',
-            levelLabel, subjectLabel, dateStr, timeStr, zoomUrl,
+            levelLabel, subjectLabel, dateStr, timeStr, link,
           }),
         }))
       }
@@ -197,11 +126,11 @@ export async function GET(request: Request) {
           to: professor.email,
           subject: `🔔 Lembrete: aula com ${student?.name ?? 'aluno'} em 2 horas — ${format(startBRT, 'HH:mm')}`,
           html: reminderEmail({
-            greeting: `Olá, <strong style="color:#0d2e1e;">${esc(professor.name)}</strong>`,
+            greeting: `Olá, <strong>${esc(professor.name)}</strong>`,
             intro: `Você tem uma aula com <strong>${esc(student?.name ?? '—')}</strong> em aproximadamente 2 horas.`,
             studentName:  student?.name ?? '—',
             professorName: professor.name,
-            levelLabel, subjectLabel, dateStr, timeStr, zoomUrl,
+            levelLabel, subjectLabel, dateStr, timeStr, link,
           }),
         }))
       }

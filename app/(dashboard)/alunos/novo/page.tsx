@@ -15,7 +15,7 @@ export default function NovoAlunoPage() {
             Voltar
           </Button>
         </Link>
-        <h1 className="text-2xl font-bold text-slate-900">Novo Aluno</h1>
+        <h1 className="text-h1">Novo Aluno</h1>
       </div>
       <AlunoForm />
     </div>

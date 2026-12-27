@@ -2,6 +2,7 @@ export const dynamic = 'force-dynamic'
 
 import { createServiceClient } from '@/lib/supabase/service'
 import { sendEmail } from '@/lib/email'
+import { emailButton, emailLayout, emailNotice, esc } from '@/lib/email-layout'
 import { randomBytes, createHash } from 'crypto'
 import { headers } from 'next/headers'
 
@@ -56,47 +57,13 @@ export async function POST(request: Request) {
   await sendEmail({
     to: professor.portal_email!,
     subject: 'Redefinição de senha — Portal Desttra',
-    html: `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"/></head>
-<body style="margin:0;padding:0;background:#f0f4f0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;">
-<table width="100%" cellpadding="0" cellspacing="0" style="background:#f0f4f0;padding:40px 16px;">
-  <tr><td align="center">
-    <table width="480" cellpadding="0" cellspacing="0"
-           style="background:white;border-radius:16px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,0.08);">
-      <tr>
-        <td style="background:linear-gradient(135deg,#1e6b40,#2da862);padding:28px 40px;text-align:center;">
-          <p style="margin:0;color:white;font-size:20px;font-weight:800;">Desttra Educação</p>
-          <p style="margin:6px 0 0;color:#a7d4b8;font-size:13px;">Redefinição de senha</p>
-        </td>
-      </tr>
-      <tr>
-        <td style="padding:32px 40px;">
-          <p style="margin:0 0 8px;color:#6b8c6b;font-size:13px;">Olá, <strong style="color:#0d2e1e;">${professor.name}</strong></p>
-          <p style="margin:0 0 24px;color:#0d2e1e;font-size:15px;line-height:1.6;">
-            Recebemos uma solicitação para redefinir a senha do seu acesso ao Portal do Professor.
-          </p>
-          <div style="text-align:center;padding:8px 0 24px;">
-            <a href="${resetLink}"
-               style="display:inline-block;background:#1e6b40;color:white;text-decoration:none;
-                      padding:14px 36px;border-radius:10px;font-size:15px;font-weight:700;">
-              Redefinir minha senha
-            </a>
-          </div>
-          <div style="background:#fef3c7;border:1px solid #fde68a;border-radius:8px;padding:12px 16px;">
-            <p style="margin:0;color:#78350f;font-size:13px;line-height:1.5;">
-              ⚠️ Este link é válido por <strong>1 hora</strong>. Se não foi você quem solicitou, ignore este email — sua senha não será alterada.
-            </p>
-          </div>
-        </td>
-      </tr>
-      <tr>
-        <td style="padding:16px 40px;border-top:1px solid #e8f0e8;background:#fafcfa;text-align:center;">
-          <p style="margin:0;color:#9dbfa9;font-size:11px;">Email automático · Desttra Educação · gestao@desttra.com</p>
-        </td>
-      </tr>
-    </table>
-  </td></tr>
-</table>
-</body></html>`,
+    html: emailLayout({
+      title: 'Redefinir a senha do portal',
+      greeting: `Olá, ${esc(professor.name)}`,
+      bodyHtml: `<p style="margin:0 0 20px;">Recebemos um pedido para trocar a senha do seu acesso ao Portal do Professor.</p>
+        ${emailButton('Criar nova senha', resetLink)}
+        ${emailNotice('O link vale por <strong>1 hora</strong>. Se não foi você quem pediu, ignore este e-mail: a senha continua a mesma.')}`,
+    }),
   })
 
   return Response.json({ ok: true })

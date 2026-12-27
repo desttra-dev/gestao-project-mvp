@@ -1,7 +1,7 @@
 export const dynamic = 'force-dynamic'
 
 import { createClient } from '@/lib/supabase/server'
-import { AulaForm } from '@/components/forms/aula-form'
+import { AulaForm } from '@/components/forms/aula-form-cliente'
 import { Button } from '@/components/ui/button'
 import Link from 'next/link'
 import { ArrowLeft } from 'lucide-react'
@@ -28,7 +28,7 @@ export default async function NovaAulaPage() {
             Voltar
           </Button>
         </Link>
-        <h1 className="text-2xl font-bold text-slate-900">Nova Aula</h1>
+        <h1 className="text-h1">Nova Aula</h1>
       </div>
       <AulaForm
         students={students ?? []}

@@ -63,7 +63,7 @@ export function ClassConfirmation({ classId, endsAt, scheduledAt, confirmationSt
     return (
       <div style={{ display:'flex', alignItems:'center', gap:'6px', marginTop:'10px' }}>
         <span style={{
-          background:'#dcfce7', color:'#166534', borderRadius:'20px',
+          background:'#ecfdf3', color:'#047857', borderRadius:'20px',
           padding:'4px 12px', fontSize:'12px', fontWeight:700,
         }}>✓ Aula confirmada</span>
       </div>
@@ -75,11 +75,11 @@ export function ClassConfirmation({ classId, endsAt, scheduledAt, confirmationSt
     return (
       <div style={{ marginTop:'10px' }}>
         <span style={{
-          background:'#fee2e2', color:'#991b1b', borderRadius:'20px',
+          background:'#fef3f2', color:'#b42318', borderRadius:'20px',
           padding:'4px 12px', fontSize:'12px', fontWeight:700,
         }}>✗ {label}</span>
         {noShowNotes && (
-          <p style={{ margin:'4px 0 0', fontSize:'12px', color:'#6b8c6b', fontStyle:'italic' }}>
+          <p style={{ margin:'4px 0 0', fontSize:'12px', color:'#6b7280', fontStyle:'italic' }}>
             {noShowNotes}
           </p>
         )}
@@ -90,7 +90,7 @@ export function ClassConfirmation({ classId, endsAt, scheduledAt, confirmationSt
   // ── Not ended yet ──────────────────────────────────────────────────────────
   if (!hasEnded) {
     return (
-      <p style={{ margin:'10px 0 0', fontSize:'12px', color:'#9dbfa9' }}>
+      <p style={{ margin:'10px 0 0', fontSize:'12px', color:'#6b7280' }}>
         Confirmação disponível após o término da aula
       </p>
     )
@@ -104,7 +104,7 @@ export function ClassConfirmation({ classId, endsAt, scheduledAt, confirmationSt
           onClick={() => confirm('realizada')}
           disabled={loading}
           style={{
-            padding:'7px 16px', background:'#1e6b40', color:'white', border:'none',
+            padding:'7px 16px', background:'#111827', color:'white', border:'none',
             borderRadius:'8px', fontSize:'13px', fontWeight:700, cursor:'pointer',
           }}
         >
@@ -114,14 +114,14 @@ export function ClassConfirmation({ classId, endsAt, scheduledAt, confirmationSt
           onClick={() => setMode('no_show_form')}
           disabled={loading}
           style={{
-            padding:'7px 16px', background:'white', color:'#b91c1c',
-            border:'1.5px solid #fecaca', borderRadius:'8px', fontSize:'13px',
+            padding:'7px 16px', background:'white', color:'#b42318',
+            border:'1.5px solid #f5c2bd', borderRadius:'8px', fontSize:'13px',
             fontWeight:700, cursor:'pointer',
           }}
         >
           ✗ Não houve a aula
         </button>
-        {error && <p style={{ width:'100%', margin:0, fontSize:'12px', color:'#b91c1c' }}>{error}</p>}
+        {error && <p style={{ width:'100%', margin:0, fontSize:'12px', color:'#b42318' }}>{error}</p>}
       </div>
     )
   }
@@ -129,10 +129,10 @@ export function ClassConfirmation({ classId, endsAt, scheduledAt, confirmationSt
   // ── No-show form ───────────────────────────────────────────────────────────
   return (
     <div style={{
-      marginTop:'12px', background:'#fff8f8', border:'1.5px solid #fecaca',
+      marginTop:'12px', background:'#fef3f2', border:'1.5px solid #f5c2bd',
       borderRadius:'12px', padding:'16px',
     }}>
-      <p style={{ margin:'0 0 12px', fontSize:'13px', fontWeight:700, color:'#0d2e1e' }}>
+      <p style={{ margin:'0 0 12px', fontSize:'13px', fontWeight:700, color:'#111827' }}>
         O que aconteceu com a aula?
       </p>
       <div style={{ display:'flex', flexDirection:'column', gap:'8px', marginBottom:'12px' }}>
@@ -142,9 +142,9 @@ export function ClassConfirmation({ classId, endsAt, scheduledAt, confirmationSt
               type="radio" name={`reason-${classId}`} value={r.value}
               checked={reason === r.value}
               onChange={() => setReason(r.value)}
-              style={{ accentColor:'#b91c1c' }}
+              style={{ accentColor:'#b42318' }}
             />
-            <span style={{ fontSize:'13px', color:'#0d2e1e' }}>{r.label}</span>
+            <span style={{ fontSize:'13px', color:'#111827' }}>{r.label}</span>
           </label>
         ))}
       </div>
@@ -156,22 +156,22 @@ export function ClassConfirmation({ classId, endsAt, scheduledAt, confirmationSt
           placeholder="Descreva o que aconteceu..."
           rows={3}
           style={{
-            width:'100%', padding:'8px 10px', border:'1.5px solid #fecaca', borderRadius:'8px',
+            width:'100%', padding:'8px 10px', border:'1.5px solid #f5c2bd', borderRadius:'8px',
             fontSize:'13px', resize:'vertical', boxSizing:'border-box', marginBottom:'12px',
-            color:'#0d2e1e', outline:'none',
+            color:'#111827', outline:'none',
           }}
         />
       )}
 
-      {error && <p style={{ margin:'0 0 8px', fontSize:'12px', color:'#b91c1c' }}>{error}</p>}
+      {error && <p style={{ margin:'0 0 8px', fontSize:'12px', color:'#b42318' }}>{error}</p>}
 
       <div style={{ display:'flex', gap:'8px' }}>
         <button
           onClick={() => { setMode('idle'); setReason(''); setNotes(''); setError('') }}
           disabled={loading}
           style={{
-            padding:'7px 14px', background:'white', color:'#6b8c6b',
-            border:'1.5px solid #d4e8d4', borderRadius:'8px', fontSize:'13px', cursor:'pointer',
+            padding:'7px 14px', background:'white', color:'#6b7280',
+            border:'1.5px solid #e5e7eb', borderRadius:'8px', fontSize:'13px', cursor:'pointer',
           }}
         >
           Cancelar
@@ -181,7 +181,7 @@ export function ClassConfirmation({ classId, endsAt, scheduledAt, confirmationSt
           disabled={loading || !reason}
           style={{
             padding:'7px 16px',
-            background: reason && !loading ? '#b91c1c' : '#fca5a5',
+            background: reason && !loading ? '#b42318' : '#f5c2bd',
             color:'white', border:'none', borderRadius:'8px', fontSize:'13px',
             fontWeight:700, cursor: reason && !loading ? 'pointer' : 'not-allowed',
           }}

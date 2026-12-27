@@ -12,6 +12,7 @@ import { ptBR } from 'date-fns/locale'
 import { ChevronLeft, ChevronRight, CalendarDays, CalendarRange, Clock, X, Pencil, CheckCircle, XCircle, Trash2, AlertTriangle, Video, Copy, List } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { toast } from 'sonner'
+import { linkDaAula } from '@/lib/aula-link'
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -32,9 +33,9 @@ const levelLabels: Record<string, string> = {
   fundamental: 'Fund.', medio: 'Médio', superior: 'Sup.', internacional: 'Intl.',
 }
 const statusStyle: Record<string, { bg: string; text: string; dot: string; border: string; label: string }> = {
-  agendada:  { bg: '#e8faf0', text: '#1e6b40', dot: '#1e6b40', border: '#1e6b40', label: 'Agendada'  },
+  agendada:  { bg: '#eaf2fc', text: '#1d4f8f', dot: '#1d4f8f', border: '#257de0', label: 'Agendada'  },
   realizada: { bg: '#f3f4f6', text: '#6b7280', dot: '#9ca3af', border: '#9ca3af', label: 'Realizada' },
-  cancelada: { bg: '#fee2e2', text: '#b91c1c', dot: '#ef4444', border: '#ef4444', label: 'Cancelada' },
+  cancelada: { bg: '#fef3f2', text: '#b42318', dot: '#d92d20', border: '#d92d20', label: 'Cancelada' },
 }
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -47,6 +48,7 @@ interface ClassItem {
   level: string
   subject?: string | null
   series_id?: string | null
+  meet_join_url?: string | null
   zoom_join_url?: string | null
   student: { name: string } | null
   professor: { name: string } | null
@@ -67,6 +69,29 @@ function eventPosition(start: Date, end: Date) {
     top:    (startFrac - START_H) * HOUR_H,
     height: Math.max((endFrac - startFrac) * HOUR_H, 22),
   }
+}
+
+/** Aulas que se cruzam dividem a largura do dia, lado a lado. */
+function dividirColunas(classes: ClassItem[]): Map<string, { col: number; cols: number }> {
+  const res = new Map<string, { col: number; cols: number }>()
+  const ordem = [...classes].sort((a, b) => Date.parse(a.scheduled_at) - Date.parse(b.scheduled_at))
+  let grupo: { id: string; col: number }[] = []
+  let fins: number[] = [] // quando cada coluna do grupo fica livre
+  const fechar = () => {
+    grupo.forEach(g => res.set(g.id, { col: g.col, cols: fins.length }))
+    grupo = []
+    fins = []
+  }
+  for (const c of ordem) {
+    const inicio = Date.parse(c.scheduled_at)
+    if (fins.length && fins.every(f => f <= inicio)) fechar()
+    let col = fins.findIndex(f => f <= inicio)
+    if (col < 0) col = fins.length
+    fins[col] = getEndsAt(c).getTime()
+    grupo.push({ id: c.id, col })
+  }
+  fechar()
+  return res
 }
 
 function currentTimeTop(now: Date) {
@@ -91,10 +116,12 @@ function EventPopup({
   const end   = getEndsAt(event)
   const st    = statusStyle[event.status] ?? statusStyle.agendada
 
+  const link  = linkDaAula(event)
+
   const copiarLink = async () => {
-    if (!event.zoom_join_url) return
+    if (!link) return
     try {
-      await navigator.clipboard.writeText(event.zoom_join_url)
+      await navigator.clipboard.writeText(link.url)
       toast.success('Link copiado!')
     } catch {
       toast.error('Não foi possível copiar o link')
@@ -151,39 +178,39 @@ function EventPopup({
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40" onClick={onClose}>
       <div
         className="bg-white rounded-2xl shadow-xl p-5 w-full max-w-sm mx-4"
-        style={{ border: '1px solid #d4e8d4' }}
+        style={{ border: '1px solid #e5e7eb' }}
         onClick={e => e.stopPropagation()}
       >
         <div className="flex items-start justify-between mb-4">
           <div>
-            <p className="font-semibold text-base" style={{ color: '#0d2e1e' }}>
+            <p className="font-semibold text-base" style={{ color: '#111827' }}>
               {event.student?.name ?? '—'}
             </p>
-            <p className="text-sm capitalize" style={{ color: '#6b8c6b' }}>
+            <p className="text-sm first-letter:uppercase" style={{ color: '#6b7280' }}>
               {format(start, "EEEE, dd 'de' MMMM", { locale: ptBR })}
             </p>
-            <p className="text-sm font-medium" style={{ color: '#1e6b40' }}>
+            <p className="text-sm font-medium" style={{ color: '#1d4f8f' }}>
               {format(start, 'HH:mm')} – {format(end, 'HH:mm')}
             </p>
           </div>
           <button onClick={onClose} className="p-1 rounded-lg hover:bg-gray-100">
-            <X className="h-4 w-4" style={{ color: '#6b8c6b' }} />
+            <X className="h-4 w-4" style={{ color: '#6b7280' }} />
           </button>
         </div>
 
-        <div className="rounded-lg p-3 mb-4 space-y-1" style={{ backgroundColor: '#f5f7f5' }}>
-          <p className="text-xs" style={{ color: '#4a5a4a' }}>
-            <span style={{ color: '#6b8c6b' }}>Professor: </span>
+        <div className="rounded-lg p-3 mb-4 space-y-1" style={{ backgroundColor: '#f3f4f6' }}>
+          <p className="text-xs" style={{ color: '#374151' }}>
+            <span style={{ color: '#6b7280' }}>Professor: </span>
             {event.professor?.name ?? '—'}
           </p>
           {event.subject && (
-            <p className="text-xs" style={{ color: '#4a5a4a' }}>
-              <span style={{ color: '#6b8c6b' }}>Matéria: </span>
+            <p className="text-xs" style={{ color: '#374151' }}>
+              <span style={{ color: '#6b7280' }}>Matéria: </span>
               {subjectLabels[event.subject] ?? event.subject}
             </p>
           )}
-          <p className="text-xs" style={{ color: '#4a5a4a' }}>
-            <span style={{ color: '#6b8c6b' }}>Nível: </span>
+          <p className="text-xs" style={{ color: '#374151' }}>
+            <span style={{ color: '#6b7280' }}>Nível: </span>
             {levelLabels[event.level] ?? event.level}
           </p>
           <div className="pt-1">
@@ -193,34 +220,34 @@ function EventPopup({
           </div>
         </div>
 
-        {event.zoom_join_url ? (
-          <div className="rounded-lg p-2.5 mb-3" style={{ border: '1px solid #d4e8d4', backgroundColor: '#f8fdf9' }}>
-            <p className="text-xs flex items-center gap-1 mb-1.5" style={{ color: '#6b8c6b' }}>
-              <Video className="h-3.5 w-3.5" style={{ color: '#2D8CFF' }} />
-              Link do Zoom
+        {link ? (
+          <div className="rounded-lg p-2.5 mb-3" style={{ border: '1px solid #e5e7eb', backgroundColor: '#f9fafb' }}>
+            <p className="text-xs flex items-center gap-1 mb-1.5" style={{ color: '#6b7280' }}>
+              <Video className="h-3.5 w-3.5" style={{ color: '#257de0' }} />
+              Link do {link.nome}
             </p>
             <div className="flex items-center gap-1.5">
               <input
                 readOnly
-                value={event.zoom_join_url}
+                value={link.url}
                 onFocus={e => e.target.select()}
                 className="flex-1 min-w-0 text-xs px-2 py-1.5 rounded-md bg-white truncate"
-                style={{ border: '1px solid #d4e8d4', color: '#0d2e1e' }}
+                style={{ border: '1px solid #e5e7eb', color: '#111827' }}
               />
               <button
                 type="button"
                 onClick={copiarLink}
                 title="Copiar link"
                 className="flex-shrink-0 p-1.5 rounded-md transition-colors hover:bg-gray-100"
-                style={{ border: '1px solid #d4e8d4' }}
+                style={{ border: '1px solid #e5e7eb' }}
               >
-                <Copy className="h-3.5 w-3.5" style={{ color: '#1e6b40' }} />
+                <Copy className="h-3.5 w-3.5" style={{ color: '#1d4f8f' }} />
               </button>
             </div>
           </div>
         ) : (
-          <p className="text-xs mb-3" style={{ color: '#9dbfa9' }}>
-            Link do Zoom ainda não disponível para esta aula.
+          <p className="text-xs mb-3" style={{ color: '#6b7280' }}>
+            Esta aula ainda não tem link. Abra em Editar para gerar.
           </p>
         )}
 
@@ -229,9 +256,9 @@ function EventPopup({
             <button
               onClick={() => router.push(`/aulas/${event.id}`)}
               className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-colors hover:bg-gray-50"
-              style={{ border: '1px solid #d4e8d4', color: '#0d2e1e' }}
+              style={{ border: '1px solid #e5e7eb', color: '#111827' }}
             >
-              <Pencil className="h-4 w-4" style={{ color: '#1e6b40' }} />
+              <Pencil className="h-4 w-4" style={{ color: '#1d4f8f' }} />
               Editar / Reagendar
             </button>
 
@@ -239,8 +266,8 @@ function EventPopup({
               <button
                 onClick={marcarRealizada}
                 disabled={loading}
-                className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-colors hover:bg-green-50"
-                style={{ border: '1px solid #bbf7d0', color: '#1e6b40' }}
+                className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-colors hover:bg-gray-50"
+                style={{ border: '1px solid #b7e1c7', color: '#1d4f8f' }}
               >
                 <CheckCircle className="h-4 w-4" />
                 Confirmar como Realizada
@@ -252,7 +279,7 @@ function EventPopup({
                 onClick={cancelar}
                 disabled={loading}
                 className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-colors hover:bg-red-50"
-                style={{ border: '1px solid #fcd4d4', color: '#b91c1c' }}
+                style={{ border: '1px solid #f5c2bd', color: '#b42318' }}
               >
                 <XCircle className="h-4 w-4" />
                 Cancelar Aula
@@ -263,7 +290,7 @@ function EventPopup({
               onClick={() => setDeleteStep(true)}
               disabled={loading}
               className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-colors hover:bg-red-50"
-              style={{ border: '1px solid #fca5a5', color: '#7f1d1d' }}
+              style={{ border: '1px solid #f5c2bd', color: '#b42318' }}
             >
               <Trash2 className="h-4 w-4" />
               Excluir Aula
@@ -286,7 +313,7 @@ function EventPopup({
                 onClick={() => excluir('single')}
                 disabled={loading}
                 className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-colors hover:bg-red-50"
-                style={{ border: '1px solid #fca5a5', color: '#7f1d1d' }}
+                style={{ border: '1px solid #f5c2bd', color: '#b42318' }}
               >
                 <Trash2 className="h-4 w-4" />
                 Excluir apenas esta aula
@@ -297,7 +324,7 @@ function EventPopup({
                   onClick={() => excluir('following')}
                   disabled={loading}
                   className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-colors hover:bg-red-50"
-                  style={{ border: '1px solid #fca5a5', color: '#7f1d1d' }}
+                  style={{ border: '1px solid #f5c2bd', color: '#b42318' }}
                 >
                   <Trash2 className="h-4 w-4" />
                   Excluir esta e as seguintes
@@ -308,7 +335,7 @@ function EventPopup({
                 onClick={() => setDeleteStep(false)}
                 disabled={loading}
                 className="w-full px-3 py-2 rounded-lg text-sm font-medium transition-colors hover:bg-gray-50"
-                style={{ border: '1px solid #d4e8d4', color: '#6b8c6b' }}
+                style={{ border: '1px solid #e5e7eb', color: '#6b7280' }}
               >
                 Cancelar
               </button>
@@ -352,18 +379,18 @@ function TimeGrid({
   const minW = LABEL_W + days.length * 80
 
   return (
-    <div className="flex flex-col relative" style={{ border: '1px solid #d4e8d4', borderRadius: 12, overflow: 'hidden', minWidth: minW }}>
+    <div className="flex flex-col relative" style={{ border: '1px solid #e5e7eb', borderRadius: 12, overflow: 'hidden', minWidth: minW }}>
       {/* Day header */}
-      <div className="flex" style={{ borderBottom: '1px solid #d4e8d4', backgroundColor: '#f5f7f5' }}>
+      <div className="flex" style={{ borderBottom: '1px solid #e5e7eb', backgroundColor: '#f3f4f6' }}>
         <div className="flex-shrink-0" style={{ width: LABEL_W }} />
         {days.map((d, i) => (
-          <div key={i} className="flex-1 text-center py-2" style={{ borderLeft: '1px solid #d4e8d4' }}>
-            <p className="text-xs font-medium" style={{ color: '#6b8c6b' }}>{DIAS_CURTOS[d.getDay()]}</p>
+          <div key={i} className="flex-1 text-center py-2" style={{ borderLeft: '1px solid #e5e7eb' }}>
+            <p className="text-xs font-medium" style={{ color: '#6b7280' }}>{DIAS_CURTOS[d.getDay()]}</p>
             <p
               className="text-sm font-bold w-7 h-7 mx-auto flex items-center justify-center rounded-full"
               style={{
-                backgroundColor: isToday(d) ? '#1e6b40' : 'transparent',
-                color: isToday(d) ? 'white' : '#0d2e1e',
+                backgroundColor: isToday(d) ? '#111827' : 'transparent',
+                color: isToday(d) ? 'white' : '#111827',
               }}
             >
               {format(d, 'd')}
@@ -383,7 +410,7 @@ function TimeGrid({
                 style={{ position: 'absolute', top: (h - START_H) * HOUR_H - 9, left: 0, width: '100%' }}
                 className="pr-2 text-right"
               >
-                <span className="text-xs" style={{ color: '#9dbfa9' }}>{h}:00</span>
+                <span className="text-xs" style={{ color: '#6b7280' }}>{h}:00</span>
               </div>
             ))}
           </div>
@@ -391,16 +418,17 @@ function TimeGrid({
           {/* Day columns */}
           {days.map((d, di) => {
             const dayClasses = forDay(d)
+            const colunas    = dividirColunas(dayClasses)
             const todayLine  = isToday(d) ? currentTimeTop(now) : null
             return (
-              <div key={di} className="flex-1 relative" style={{ borderLeft: '1px solid #d4e8d4' }}>
+              <div key={di} className="flex-1 relative" style={{ borderLeft: '1px solid #e5e7eb' }}>
                 {HOURS.map(h => (
-                  <div key={h} style={{ position: 'absolute', top: (h - START_H) * HOUR_H, left: 0, right: 0, borderTop: '1px solid #f0f4f0' }} />
+                  <div key={h} style={{ position: 'absolute', top: (h - START_H) * HOUR_H, left: 0, right: 0, borderTop: '1px solid #f0f1f3' }} />
                 ))}
                 {todayLine !== null && todayLine >= 0 && todayLine <= TOTAL_H * HOUR_H && (
                   <div style={{ position: 'absolute', top: todayLine, left: 0, right: 0, zIndex: 10 }}>
-                    <div style={{ height: 2, backgroundColor: '#ef4444', position: 'relative' }}>
-                      <div style={{ position: 'absolute', left: -4, top: -4, width: 10, height: 10, borderRadius: '50%', backgroundColor: '#ef4444' }} />
+                    <div style={{ height: 2, backgroundColor: '#d92d20', position: 'relative' }}>
+                      <div style={{ position: 'absolute', left: -4, top: -4, width: 10, height: 10, borderRadius: '50%', backgroundColor: '#d92d20' }} />
                     </div>
                   </div>
                 )}
@@ -410,16 +438,19 @@ function TimeGrid({
                   const end   = getEndsAt(c)
                   const { top, height } = eventPosition(start, end)
                   const st = statusStyle[c.status] ?? statusStyle.agendada
+                  const { col, cols } = colunas.get(c.id)!
                   return (
                     <div
                       key={c.id}
+                      title={`${format(start, 'HH:mm')} · ${c.student?.name ?? 'Aluno'} · Prof. ${c.professor?.name ?? '—'}`}
                       onClick={() => onEventClick(c)}
                       style={{
-                        position: 'absolute', top: top + 1, left: 3, right: 3, height: height - 2,
+                        position: 'absolute', top: top + 1, height: height - 2,
+                        left: `calc(${(col / cols) * 100}% + 3px)`, width: `calc(${100 / cols}% - 6px)`,
                         backgroundColor: st.bg,
                         color: st.text,
                         borderLeft: `3px solid ${st.border}`,
-                        borderRadius: 4, padding: '2px 5px',
+                        borderRadius: 8, padding: '4px 8px',
                         overflow: 'hidden',
                         cursor: 'pointer',
                         zIndex: 5,
@@ -428,10 +459,11 @@ function TimeGrid({
                       <p className="text-xs font-semibold leading-tight truncate">
                         {format(start, 'HH:mm')}{c.ends_at ? `–${format(end, 'HH:mm')}` : ''}
                       </p>
-                      <p className="text-xs leading-tight truncate">{c.student?.name?.split(' ')[0] ?? '—'}</p>
+                      <p className="text-xs leading-tight truncate">{(days.length === 1 ? c.student?.name : c.student?.name?.split(' ')[0]) ?? '—'}</p>
                       {height > 44 && (
                         <p className="text-xs leading-tight truncate" style={{ opacity: 0.75 }}>
                           {c.subject ? subjectLabels[c.subject] : levelLabels[c.level]}
+                          {days.length === 1 && c.professor && ` · Prof. ${c.professor.name}`}
                         </p>
                       )}
                     </div>
@@ -469,10 +501,10 @@ function MonthView({
 
   return (
     <div className="space-y-3">
-      <div className="rounded-xl overflow-hidden" style={{ border: '1px solid #d4e8d4' }}>
-        <div className="grid grid-cols-7" style={{ backgroundColor: '#f5f7f5', borderBottom: '1px solid #d4e8d4' }}>
+      <div className="rounded-xl overflow-hidden" style={{ border: '1px solid #e5e7eb' }}>
+        <div className="grid grid-cols-7" style={{ backgroundColor: '#f3f4f6', borderBottom: '1px solid #e5e7eb' }}>
           {DIAS_CURTOS.map(d => (
-            <div key={d} className="p-2 text-center text-xs font-semibold" style={{ color: '#6b8c6b' }}>{d}</div>
+            <div key={d} className="p-2 text-center text-xs font-semibold" style={{ color: '#6b7280' }}>{d}</div>
           ))}
         </div>
         <div className="grid grid-cols-7">
@@ -486,8 +518,8 @@ function MonthView({
                 onClick={() => setSelectedDay(selected ? null : day)}
                 className="min-h-[72px] p-1.5 cursor-pointer"
                 style={{
-                  borderRight: '1px solid #d4e8d4', borderBottom: '1px solid #d4e8d4',
-                  backgroundColor: selected ? '#e8faf0' : 'white',
+                  borderRight: '1px solid #e5e7eb', borderBottom: '1px solid #e5e7eb',
+                  backgroundColor: selected ? '#eaf2fc' : 'white',
                   opacity: inMonth ? 1 : 0.3,
                 }}
               >
@@ -495,14 +527,14 @@ function MonthView({
                   <span
                     className="text-xs font-semibold w-6 h-6 flex items-center justify-center rounded-full"
                     style={{
-                      backgroundColor: isToday(day) ? '#1e6b40' : 'transparent',
-                      color: isToday(day) ? 'white' : '#0d2e1e',
+                      backgroundColor: isToday(day) ? '#111827' : 'transparent',
+                      color: isToday(day) ? 'white' : '#111827',
                     }}
                   >
                     {format(day, 'd')}
                   </span>
                   {dc.length > 0 && (
-                    <span className="text-xs font-bold" style={{ color: '#1e6b40' }}>{dc.length}</span>
+                    <span className="text-xs font-bold" style={{ color: '#1d4f8f' }}>{dc.length}</span>
                   )}
                 </div>
                 <div className="space-y-0.5">
@@ -515,7 +547,7 @@ function MonthView({
                       </div>
                     )
                   })}
-                  {dc.length > 2 && <div className="text-xs" style={{ color: '#6b8c6b' }}>+{dc.length - 2} mais</div>}
+                  {dc.length > 2 && <div className="text-xs" style={{ color: '#6b7280' }}>+{dc.length - 2} mais</div>}
                 </div>
               </div>
             )
@@ -524,12 +556,12 @@ function MonthView({
       </div>
 
       {selectedDay && (
-        <div className="rounded-xl border p-4 space-y-2" style={{ borderColor: '#d4e8d4', backgroundColor: '#f5f7f5' }}>
-          <p className="font-semibold capitalize text-sm" style={{ color: '#1e6b40' }}>
+        <div className="rounded-xl border p-4 space-y-2" style={{ borderColor: '#e5e7eb', backgroundColor: '#f3f4f6' }}>
+          <p className="font-semibold first-letter:uppercase text-sm" style={{ color: '#1d4f8f' }}>
             {format(selectedDay, "EEEE, dd 'de' MMMM", { locale: ptBR })}
           </p>
           {selectedClasses.length === 0 ? (
-            <p className="text-sm" style={{ color: '#9dbfa9' }}>Nenhuma aula.</p>
+            <p className="text-sm" style={{ color: '#6b7280' }}>Nenhuma aula.</p>
           ) : selectedClasses.map(c => {
             const st  = statusStyle[c.status] ?? statusStyle.agendada
             const end = getEndsAt(c)
@@ -538,14 +570,14 @@ function MonthView({
                 key={c.id}
                 onClick={() => onEventClick(c)}
                 className="flex items-center gap-3 p-3 rounded-lg bg-white border cursor-pointer hover:shadow-sm transition-shadow"
-                style={{ borderColor: '#d4e8d4' }}
+                style={{ borderColor: '#e5e7eb' }}
               >
                 <div className="w-2 h-2 rounded-full flex-shrink-0" style={{ backgroundColor: st.dot }} />
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-semibold" style={{ color: '#0d2e1e' }}>
+                  <p className="text-sm font-semibold" style={{ color: '#111827' }}>
                     {format(new Date(c.scheduled_at), 'HH:mm')}–{format(end, 'HH:mm')} · {c.student?.name ?? '—'}
                   </p>
-                  <p className="text-xs" style={{ color: '#6b8c6b' }}>
+                  <p className="text-xs" style={{ color: '#6b7280' }}>
                     Prof. {c.professor?.name ?? '—'} · {c.subject ? subjectLabels[c.subject] : levelLabels[c.level]}
                   </p>
                 </div>
@@ -556,7 +588,7 @@ function MonthView({
         </div>
       )}
 
-      <div className="flex gap-4 text-xs" style={{ color: '#6b8c6b' }}>
+      <div className="flex gap-4 text-xs" style={{ color: '#6b7280' }}>
         {Object.values(statusStyle).map(s => (
           <span key={s.label} className="flex items-center gap-1">
             <span className="w-2 h-2 rounded-full inline-block" style={{ backgroundColor: s.dot }} />
@@ -593,8 +625,8 @@ function ListView({
 
   if (groups.length === 0) {
     return (
-      <div className="rounded-xl border py-12 text-center" style={{ borderColor: '#d4e8d4' }}>
-        <p style={{ color: '#9dbfa9' }}>Nenhuma aula encontrada.</p>
+      <div className="rounded-xl border py-12 text-center" style={{ borderColor: '#e5e7eb' }}>
+        <p style={{ color: '#6b7280' }}>Nenhuma aula encontrada.</p>
       </div>
     )
   }
@@ -604,8 +636,8 @@ function ListView({
       {groups.map(g => (
         <div key={g.dayKey}>
           <p
-            className="font-semibold capitalize text-sm mb-2 px-1"
-            style={{ color: isToday(g.day) ? '#1e6b40' : '#6b8c6b' }}
+            className="font-semibold first-letter:uppercase text-sm mb-2 px-1"
+            style={{ color: isToday(g.day) ? '#1d4f8f' : '#6b7280' }}
           >
             {format(g.day, "EEEE, dd 'de' MMMM", { locale: ptBR })}
             {isToday(g.day) && ' · hoje'}
@@ -619,25 +651,25 @@ function ListView({
                   key={c.id}
                   onClick={() => onEventClick(c)}
                   className="flex items-center gap-3 p-3 rounded-lg bg-white border cursor-pointer hover:shadow-sm transition-shadow"
-                  style={{ borderColor: '#d4e8d4' }}
+                  style={{ borderColor: '#e5e7eb' }}
                 >
                   <div className="w-2 h-2 rounded-full flex-shrink-0" style={{ backgroundColor: st.dot }} />
                   <div className="flex-shrink-0 text-center" style={{ minWidth: 48 }}>
-                    <p className="text-sm font-bold" style={{ color: '#0d2e1e' }}>
+                    <p className="text-sm font-bold" style={{ color: '#111827' }}>
                       {format(new Date(c.scheduled_at), 'HH:mm')}
                     </p>
-                    <p className="text-xs" style={{ color: '#9dbfa9' }}>{format(end, 'HH:mm')}</p>
+                    <p className="text-xs" style={{ color: '#6b7280' }}>{format(end, 'HH:mm')}</p>
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-semibold truncate" style={{ color: '#0d2e1e' }}>
+                    <p className="text-sm font-semibold truncate" style={{ color: '#111827' }}>
                       {c.student?.name ?? '—'}
                     </p>
-                    <p className="text-xs truncate" style={{ color: '#6b8c6b' }}>
+                    <p className="text-xs truncate" style={{ color: '#6b7280' }}>
                       Prof. {c.professor?.name ?? '—'} · {c.subject ? subjectLabels[c.subject] : levelLabels[c.level]}
                     </p>
                   </div>
-                  {c.zoom_join_url && (
-                    <Video className="h-3.5 w-3.5 flex-shrink-0" style={{ color: '#2D8CFF' }} />
+                  {linkDaAula(c) && (
+                    <Video className="h-3.5 w-3.5 flex-shrink-0" style={{ color: '#257de0' }} />
                   )}
                   <Badge variant="outline" style={{ fontSize: '0.7rem', flexShrink: 0 }}>{st.label}</Badge>
                 </div>
@@ -697,29 +729,29 @@ export function AulasCalendar({ classes }: { classes: ClassItem[] }) {
         <div className="flex items-center gap-1">
           {view !== 'lista' && (
             <button onClick={goPrev} className="p-1.5 rounded-lg hover:bg-gray-100 transition-colors">
-              <ChevronLeft className="h-4 w-4" style={{ color: '#1e6b40' }} />
+              <ChevronLeft className="h-4 w-4" style={{ color: '#1d4f8f' }} />
             </button>
           )}
-          <h2 className="text-base font-semibold capitalize px-1 min-w-[200px] text-center" style={{ color: '#0d2e1e' }}>
+          <h2 className="text-base font-semibold first-letter:uppercase px-1 min-w-[200px] text-center" style={{ color: '#111827' }}>
             {title}
           </h2>
           {view !== 'lista' && (
             <button onClick={goNext} className="p-1.5 rounded-lg hover:bg-gray-100 transition-colors">
-              <ChevronRight className="h-4 w-4" style={{ color: '#1e6b40' }} />
+              <ChevronRight className="h-4 w-4" style={{ color: '#1d4f8f' }} />
             </button>
           )}
           {view !== 'lista' && (
             <button
               onClick={() => setCurrent(new Date())}
               className="ml-1 px-3 py-1 rounded-lg text-xs font-medium transition-colors hover:bg-gray-100"
-              style={{ color: '#1e6b40', border: '1px solid #d4e8d4' }}
+              style={{ color: '#1d4f8f', border: '1px solid #e5e7eb' }}
             >
               Hoje
             </button>
           )}
         </div>
 
-        <div className="flex p-0.5 rounded-lg gap-0.5" style={{ backgroundColor: '#f5f7f5', border: '1px solid #d4e8d4' }}>
+        <div className="flex p-0.5 rounded-lg gap-0.5" style={{ backgroundColor: '#f3f4f6', border: '1px solid #e5e7eb' }}>
           {([
             { key: 'mes',    icon: CalendarRange, label: 'Mês'    },
             { key: 'semana', icon: CalendarDays,  label: 'Semana' },
@@ -732,7 +764,7 @@ export function AulasCalendar({ classes }: { classes: ClassItem[] }) {
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors"
               style={{
                 backgroundColor: view === key ? 'white' : 'transparent',
-                color: view === key ? '#1e6b40' : '#6b8c6b',
+                color: view === key ? '#1d4f8f' : '#6b7280',
                 boxShadow: view === key ? '0 1px 3px rgba(0,0,0,0.08)' : 'none',
               }}
             >

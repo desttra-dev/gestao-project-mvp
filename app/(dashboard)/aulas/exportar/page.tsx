@@ -24,8 +24,8 @@ export default async function ExportarAulasPage() {
           </Button>
         </Link>
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Exportar aulas</h1>
-          <p className="text-sm text-slate-500 mt-0.5">Filtre e baixe as aulas em formato CSV (Excel)</p>
+          <h1 className="text-h1">Exportar aulas</h1>
+          <p className="text-sm text-gray-500 mt-0.5">Filtre e baixe as aulas em formato CSV (Excel)</p>
         </div>
       </div>
 

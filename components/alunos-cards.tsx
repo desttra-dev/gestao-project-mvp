@@ -29,32 +29,32 @@ const STATUS_CONFIG: Record<StatusKey, {
   ativo: {
     label: 'Ativos',
     icon: UserCheck,
-    bg: '#e8faf0',
-    border: '#bbf7d0',
-    color: '#1e6b40',
-    countColor: '#0d2e1e',
+    bg: '#eaf2fc',
+    border: '#bfd8f6',
+    color: '#1d4f8f',
+    countColor: '#111827',
   },
   suspenso: {
     label: 'Suspensos',
     icon: UserMinus,
-    bg: '#fef3c7',
-    border: '#fde68a',
+    bg: '#fffaeb',
+    border: '#f5dfae',
     color: '#b45309',
-    countColor: '#7c2d12',
+    countColor: '#111827',
   },
   cancelado: {
     label: 'Cancelados',
     icon: UserX,
-    bg: '#fee2e2',
-    border: '#fecaca',
-    color: '#b91c1c',
-    countColor: '#7f1d1d',
+    bg: '#fef3f2',
+    border: '#f5c2bd',
+    color: '#b42318',
+    countColor: '#111827',
   },
 }
 
 export function AlunosCards({ students }: { students: Student[] }) {
   const router = useRouter()
-  const [activeCard, setActiveCard] = useState<StatusKey | null>(null)
+  const [activeCard, setActiveCard] = useState<StatusKey | null>('ativo')
   const [search, setSearch] = useState('')
 
   const counts: Record<StatusKey, number> = useMemo(() => ({
@@ -93,8 +93,7 @@ export function AlunosCards({ students }: { students: Student[] }) {
             >
               <Card
                 style={{
-                  border: `2px solid ${isOpen ? cfg.color : cfg.border}`,
-                  backgroundColor: isOpen ? cfg.bg : 'white',
+                  border: `1px solid ${isOpen ? '#111827' : '#e5e7eb'}`,
                   transition: 'all 0.15s',
                 }}
               >
@@ -125,14 +124,14 @@ export function AlunosCards({ students }: { students: Student[] }) {
 
       {/* Expanded list */}
       {activeCard && (
-        <Card style={{ border: `1px solid ${STATUS_CONFIG[activeCard].border}` }}>
+        <Card>
           <CardContent className="p-5">
             <div className="flex items-center justify-between mb-4 gap-3">
               <p className="font-semibold text-sm" style={{ color: STATUS_CONFIG[activeCard].color }}>
                 {STATUS_CONFIG[activeCard].label} ({counts[activeCard]})
               </p>
               <div className="relative flex-1 max-w-xs">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 pointer-events-none" style={{ color: '#9dbfa9' }} />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 pointer-events-none" style={{ color: '#6b7280' }} />
                 <Input
                   placeholder="Buscar..."
                   value={search}
@@ -143,7 +142,7 @@ export function AlunosCards({ students }: { students: Student[] }) {
             </div>
 
             {filteredList.length === 0 ? (
-              <p className="text-sm text-center py-6" style={{ color: '#9dbfa9' }}>
+              <p className="text-sm text-center py-6" style={{ color: '#6b7280' }}>
                 {search ? 'Nenhum resultado.' : 'Nenhum aluno nesta categoria.'}
               </p>
             ) : (
@@ -155,7 +154,7 @@ export function AlunosCards({ students }: { students: Student[] }) {
                     onClick={() => router.push(`/alunos/${s.id}`)}
                     className="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-left transition-colors hover:bg-gray-50"
                     style={{ border: '1px solid transparent' }}
-                    onMouseEnter={e => (e.currentTarget.style.borderColor = '#e4f0e4')}
+                    onMouseEnter={e => (e.currentTarget.style.borderColor = '#eef0f2')}
                     onMouseLeave={e => (e.currentTarget.style.borderColor = 'transparent')}
                   >
                     <div className="flex items-center gap-2.5">
@@ -164,9 +163,9 @@ export function AlunosCards({ students }: { students: Student[] }) {
                         <Users className="h-3.5 w-3.5" style={{ color: STATUS_CONFIG[activeCard].color }} />
                       </div>
                       <div>
-                        <p className="text-sm font-semibold" style={{ color: '#0d2e1e' }}>{s.name}</p>
+                        <p className="text-sm font-semibold" style={{ color: '#111827' }}>{s.name}</p>
                         {s.responsible_name && (
-                          <p className="text-xs" style={{ color: '#9dbfa9' }}>{s.responsible_name}</p>
+                          <p className="text-xs" style={{ color: '#6b7280' }}>{s.responsible_name}</p>
                         )}
                       </div>
                     </div>

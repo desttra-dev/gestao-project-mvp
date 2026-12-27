@@ -8,6 +8,7 @@ import { ProfessorHeader } from '@/components/professor/professor-header'
 import { MonthSelector } from '@/components/professor/month-selector'
 import { format } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
+import { linkDaAula } from '@/lib/aula-link'
 
 const LEVEL_LABELS: Record<string, string> = {
   fundamental:'Fundamental', medio:'Médio', superior:'Superior', internacional:'Internacional',
@@ -49,7 +50,7 @@ export default async function HistoricoPage({ searchParams }: { searchParams: Pr
 
   const { data: classes } = await supabase
     .from('classes')
-    .select('id,scheduled_at,ends_at,level,subject,status,confirmation_status,no_show_reason,no_show_notes,zoom_join_url,student:students(name,responsible_name)')
+    .select('id,scheduled_at,ends_at,level,subject,status,confirmation_status,no_show_reason,no_show_notes,meet_join_url,zoom_join_url,student:students(name,responsible_name)')
     .eq('teacher_id', professorId)
     .gte('scheduled_at', monthStart)
     .lt('scheduled_at', monthEnd)
@@ -78,7 +79,7 @@ export default async function HistoricoPage({ searchParams }: { searchParams: Pr
 
         {/* Month selector */}
         <div style={{ display:'flex', alignItems:'center', gap:'12px', marginBottom:'20px' }}>
-          <p style={{ margin:0, fontSize:'11px', fontWeight:700, color:'#9dbfa9', textTransform:'uppercase', letterSpacing:'1px' }}>
+          <p style={{ margin:0, fontSize:'11px', fontWeight:700, color:'#6b7280', textTransform:'uppercase', letterSpacing:'1px' }}>
             Histórico
           </p>
           <div style={{ marginLeft: 'auto' }}>
@@ -88,16 +89,16 @@ export default async function HistoricoPage({ searchParams }: { searchParams: Pr
 
         {/* Summary chips */}
         <div style={{ display:'flex', gap:'8px', flexWrap:'wrap', marginBottom:'20px' }}>
-          <span style={{ background:'#dcfce7', color:'#166534', borderRadius:'20px', padding:'5px 14px', fontSize:'12px', fontWeight:700 }}>
+          <span style={{ background:'#ecfdf3', color:'#047857', borderRadius:'20px', padding:'5px 14px', fontSize:'12px', fontWeight:700 }}>
             ✓ {totalRealizadas} confirmada{totalRealizadas !== 1 ? 's' : ''}
           </span>
           {totalNaoHouve > 0 && (
-            <span style={{ background:'#fee2e2', color:'#991b1b', borderRadius:'20px', padding:'5px 14px', fontSize:'12px', fontWeight:700 }}>
+            <span style={{ background:'#fef3f2', color:'#b42318', borderRadius:'20px', padding:'5px 14px', fontSize:'12px', fontWeight:700 }}>
               ✗ {totalNaoHouve} não realizada{totalNaoHouve !== 1 ? 's' : ''}
             </span>
           )}
           {totalPendentes > 0 && (
-            <span style={{ background:'#fef3c7', color:'#92400e', borderRadius:'20px', padding:'5px 14px', fontSize:'12px', fontWeight:700 }}>
+            <span style={{ background:'#fffaeb', color:'#b45309', borderRadius:'20px', padding:'5px 14px', fontSize:'12px', fontWeight:700 }}>
               ⏳ {totalPendentes} pendente{totalPendentes !== 1 ? 's' : ''}
             </span>
           )}
@@ -105,8 +106,8 @@ export default async function HistoricoPage({ searchParams }: { searchParams: Pr
 
         {/* Classes list */}
         {(classes ?? []).length === 0 ? (
-          <div style={{ background:'white', borderRadius:'12px', padding:'32px', textAlign:'center', border:'1px solid #e8f0e8' }}>
-            <p style={{ margin:0, color:'#9dbfa9', fontSize:'14px' }}>Nenhuma aula neste período</p>
+          <div style={{ background:'white', borderRadius:'12px', padding:'32px', textAlign:'center', border:'1px solid #eef0f2' }}>
+            <p style={{ margin:0, color:'#6b7280', fontSize:'14px' }}>Nenhuma aula neste período</p>
           </div>
         ) : (classes ?? []).map((cls: any) => {
           const student = cls.student as { name: string; responsible_name?: string | null } | null
@@ -121,59 +122,59 @@ export default async function HistoricoPage({ searchParams }: { searchParams: Pr
           return (
             <div key={cls.id} style={{
               background:'white', borderRadius:'12px', padding:'14px 16px',
-              marginBottom:'8px', border:'1px solid #e8f0e8',
+              marginBottom:'8px', border:'1px solid #eef0f2',
             }}>
               <div style={{ display:'flex', alignItems:'flex-start', gap:'12px' }}>
                 <div style={{ textAlign:'center', minWidth:'40px' }}>
-                  <p style={{ margin:0, fontSize:'10px', color:'#9dbfa9', textTransform:'capitalize' }}>
+                  <p style={{ margin:0, fontSize:'10px', color:'#6b7280', textTransform:'capitalize' }}>
                     {format(startBrt,'EEE',{locale:ptBR})}
                   </p>
-                  <p style={{ margin:0, fontSize:'20px', fontWeight:800, color:'#0d2e1e', lineHeight:1 }}>
+                  <p style={{ margin:0, fontSize:'20px', fontWeight:800, color:'#111827', lineHeight:1 }}>
                     {format(startBrt,'dd')}
                   </p>
                 </div>
-                <div style={{ width:'1px', alignSelf:'stretch', background:'#e8f0e8' }} />
+                <div style={{ width:'1px', alignSelf:'stretch', background:'#eef0f2' }} />
                 <div style={{ flex:1 }}>
                   <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', gap:'8px', flexWrap:'wrap' }}>
                     <div>
-                      <p style={{ margin:'0 0 1px', fontSize:'14px', fontWeight:700, color:'#0d2e1e' }}>
+                      <p style={{ margin:'0 0 1px', fontSize:'14px', fontWeight:700, color:'#111827' }}>
                         {student?.name ?? '—'}
                       </p>
-                      <p style={{ margin:0, fontSize:'12px', color:'#6b8c6b' }}>
+                      <p style={{ margin:0, fontSize:'12px', color:'#6b7280' }}>
                         {timeStr} · {LEVEL_LABELS[cls.level] ?? cls.level}
                         {cls.subject ? ` · ${SUBJECT_LABELS[cls.subject] ?? cls.subject}` : ''}
                       </p>
                       {student?.responsible_name && (
-                        <p style={{ margin:'2px 0 0', fontSize:'11px', color:'#9dbfa9' }}>
+                        <p style={{ margin:'2px 0 0', fontSize:'11px', color:'#6b7280' }}>
                           Resp: {student.responsible_name}
                         </p>
                       )}
                     </div>
                     <div>
                       {isRealizada && (
-                        <span style={{ background:'#dcfce7', color:'#166534', borderRadius:'20px', padding:'3px 10px', fontSize:'11px', fontWeight:700 }}>
+                        <span style={{ background:'#ecfdf3', color:'#047857', borderRadius:'20px', padding:'3px 10px', fontSize:'11px', fontWeight:700 }}>
                           ✓ Confirmada
                         </span>
                       )}
                       {isNaoHouve && (
-                        <span style={{ background:'#fee2e2', color:'#991b1b', borderRadius:'20px', padding:'3px 10px', fontSize:'11px', fontWeight:700 }}>
+                        <span style={{ background:'#fef3f2', color:'#b42318', borderRadius:'20px', padding:'3px 10px', fontSize:'11px', fontWeight:700 }}>
                           ✗ {cls.no_show_reason ? (REASON_LABELS[cls.no_show_reason] ?? cls.no_show_reason) : 'Não houve'}
                         </span>
                       )}
                       {!cls.confirmation_status && (
-                        <span style={{ background:'#fef3c7', color:'#92400e', borderRadius:'20px', padding:'3px 10px', fontSize:'11px', fontWeight:700 }}>
+                        <span style={{ background:'#fffaeb', color:'#b45309', borderRadius:'20px', padding:'3px 10px', fontSize:'11px', fontWeight:700 }}>
                           ⏳ Pendente
                         </span>
                       )}
                     </div>
                   </div>
                   {isNaoHouve && cls.no_show_notes && (
-                    <p style={{ margin:'6px 0 0', fontSize:'12px', color:'#6b8c6b', fontStyle:'italic' }}>
+                    <p style={{ margin:'6px 0 0', fontSize:'12px', color:'#6b7280', fontStyle:'italic' }}>
                       {cls.no_show_notes}
                     </p>
                   )}
-                  {cls.zoom_join_url && (
-                    <a href={cls.zoom_join_url} target="_blank" rel="noreferrer" style={{ display:'inline-block', marginTop:'6px', color:'#2D8CFF', fontSize:'12px', textDecoration:'underline' }}>
+                  {linkDaAula(cls) && (
+                    <a href={linkDaAula(cls)!.url} target="_blank" rel="noreferrer" style={{ display:'inline-block', marginTop:'6px', color:'#257de0', fontSize:'12px', textDecoration:'underline' }}>
                       Link da aula
                     </a>
                   )}

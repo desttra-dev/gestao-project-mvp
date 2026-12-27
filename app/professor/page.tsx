@@ -8,6 +8,7 @@ import { ClassConfirmation } from '@/components/professor/class-confirmation'
 import { ProfessorHeader } from '@/components/professor/professor-header'
 import { format } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
+import { linkDaAula } from '@/lib/aula-link'
 
 const LEVEL_LABELS: Record<string, string> = {
   fundamental: 'Fundamental', medio: 'Médio',
@@ -19,9 +20,9 @@ const SUBJECT_LABELS: Record<string, string> = {
   redacao: 'Redação', sociologia: 'Sociologia',
 }
 const LEVEL_COLORS: Record<string, { bg: string; color: string; border: string }> = {
-  fundamental:   { bg:'#eff6ff', color:'#1d4ed8', border:'#bfdbfe' },
-  medio:         { bg:'#f5f3ff', color:'#6d28d9', border:'#ddd6fe' },
-  superior:      { bg:'#ecfdf5', color:'#065f46', border:'#a7f3d0' },
+  fundamental:   { bg:'#eaf2fc', color:'#1d4f8f', border:'#bfd8f6' },
+  medio:         { bg:'#dbe9fb', color:'#1d4f8f', border:'#bfd8f6' },
+  superior:      { bg:'#ecfdf3', color:'#047857', border:'#b7e1c7' },
   internacional: { bg:'#fff7ed', color:'#c2410c', border:'#fed7aa' },
 }
 
@@ -67,7 +68,7 @@ export default async function ProfessorDashboard() {
     { data: announcements },
   ] = await Promise.all([
     supabase.from('classes')
-      .select('id,scheduled_at,ends_at,level,subject,status,confirmation_status,no_show_reason,no_show_notes,zoom_join_url,student:students(name)')
+      .select('id,scheduled_at,ends_at,level,subject,status,confirmation_status,no_show_reason,no_show_notes,meet_join_url,zoom_join_url,student:students(name)')
       .eq('teacher_id', professorId)
       .gte('scheduled_at', todayStart).lt('scheduled_at', todayEnd)
       .not('status', 'in', '("cancelada","remarcada")')
@@ -118,12 +119,12 @@ export default async function ProfessorDashboard() {
         {/* Pending banner */}
         {(pendingCount ?? 0) > 0 && (
           <div style={{
-            background:'#fffbeb', border:'1.5px solid #fde68a', borderRadius:'12px',
+            background:'#fffaeb', border:'1.5px solid #f5dfae', borderRadius:'12px',
             padding:'12px 16px', marginBottom:'20px', display:'flex', alignItems:'center', gap:'10px',
           }}>
             <span style={{ fontSize:'18px' }}>⚠️</span>
             <div>
-              <p style={{ margin:0, fontSize:'14px', fontWeight:700, color:'#92400e' }}>
+              <p style={{ margin:0, fontSize:'14px', fontWeight:700, color:'#b45309' }}>
                 {pendingCount} aula{(pendingCount ?? 0) > 1 ? 's' : ''} aguardando confirmação
               </p>
               <p style={{ margin:'2px 0 0', fontSize:'12px', color:'#b45309' }}>
@@ -138,8 +139,8 @@ export default async function ProfessorDashboard() {
           <div style={{ marginBottom: '20px' }}>
             {(announcements ?? []).map((a: any) => (
               <div key={a.id} style={{
-                background: a.pinned ? '#fffbeb' : '#f0fdf4',
-                border: `1.5px solid ${a.pinned ? '#fde68a' : '#86efac'}`,
+                background: a.pinned ? '#fffaeb' : '#ecfdf3',
+                border: `1.5px solid ${a.pinned ? '#f5dfae' : '#b7e1c7'}`,
                 borderRadius: '12px', padding: '14px 16px', marginBottom: '8px',
                 display: 'flex', gap: '10px', alignItems: 'flex-start',
               }}>
@@ -147,8 +148,8 @@ export default async function ProfessorDashboard() {
                   {a.pinned ? '📌' : '📢'}
                 </span>
                 <div>
-                  <p style={{ margin: '0 0 3px', fontSize: '14px', fontWeight: 700, color: '#0d2e1e' }}>{a.title}</p>
-                  <p style={{ margin: 0, fontSize: '13px', color: '#4a5a4a', lineHeight: 1.5, whiteSpace: 'pre-wrap' }}>{a.body}</p>
+                  <p style={{ margin: '0 0 3px', fontSize: '14px', fontWeight: 700, color: '#111827' }}>{a.title}</p>
+                  <p style={{ margin: 0, fontSize: '13px', color: '#374151', lineHeight: 1.5, whiteSpace: 'pre-wrap' }}>{a.body}</p>
                 </div>
               </div>
             ))}
@@ -157,12 +158,12 @@ export default async function ProfessorDashboard() {
 
         {/* Today's classes */}
         <section style={{ marginBottom:'32px' }}>
-          <p style={{ margin:'0 0 12px', fontSize:'11px', fontWeight:700, color:'#9dbfa9', textTransform:'uppercase', letterSpacing:'1px' }}>
-            Aulas de hoje · <span style={{ textTransform:'capitalize' }}>{todayLabel}</span>
+          <p style={{ margin:'0 0 12px', fontSize:'11px', fontWeight:700, color:'#6b7280', textTransform:'uppercase', letterSpacing:'1px' }}>
+            Aulas de hoje · <span>{todayLabel}</span>
           </p>
           {(todayClasses ?? []).length === 0 ? (
-            <div style={{ background:'white', borderRadius:'12px', padding:'24px', textAlign:'center', border:'1px solid #e8f0e8' }}>
-              <p style={{ margin:0, color:'#9dbfa9', fontSize:'14px' }}>Nenhuma aula hoje</p>
+            <div style={{ background:'white', borderRadius:'12px', padding:'24px', textAlign:'center', border:'1px solid #eef0f2' }}>
+              <p style={{ margin:0, color:'#6b7280', fontSize:'14px' }}>Nenhuma aula hoje</p>
             </div>
           ) : (todayClasses ?? []).map((cls: any) => {
             const student = cls.student as { name: string } | null
@@ -171,19 +172,20 @@ export default async function ProfessorDashboard() {
             const timeStr  = endBrt
               ? `${format(startBrt,'HH:mm')} – ${format(endBrt,'HH:mm')}`
               : format(startBrt,'HH:mm')
+            const link = linkDaAula(cls)
             const lc = LEVEL_COLORS[cls.level] ?? LEVEL_COLORS.superior
             const subjectLabel = cls.subject ? (SUBJECT_LABELS[cls.subject] ?? cls.subject) : null
 
             return (
               <div key={cls.id} style={{
                 background:'white', borderRadius:'12px', padding:'16px',
-                marginBottom:'10px', border:'1px solid #e8f0e8',
+                marginBottom:'10px', border:'1px solid #eef0f2',
                 boxShadow:'0 1px 4px rgba(0,0,0,0.04)',
               }}>
                 <div style={{ display:'flex', alignItems:'flex-start', justifyContent:'space-between', gap:'12px' }}>
                   <div style={{ flex:1 }}>
-                    <p style={{ margin:'0 0 2px', fontSize:'18px', fontWeight:800, color:'#0d2e1e' }}>{timeStr}</p>
-                    <p style={{ margin:'0 0 8px', fontSize:'15px', fontWeight:600, color:'#1e6b40' }}>
+                    <p style={{ margin:'0 0 2px', fontSize:'18px', fontWeight:800, color:'#111827' }}>{timeStr}</p>
+                    <p style={{ margin:'0 0 8px', fontSize:'15px', fontWeight:600, color:'#1d4f8f' }}>
                       {student?.name ?? '—'}
                     </p>
                     <div style={{ display:'flex', flexWrap:'wrap', gap:'6px' }}>
@@ -191,18 +193,18 @@ export default async function ProfessorDashboard() {
                         {LEVEL_LABELS[cls.level] ?? cls.level}
                       </span>
                       {subjectLabel && (
-                        <span style={{ background:'#f8fdf9', color:'#6b8c6b', border:'1px solid #e0f0e6', borderRadius:'20px', padding:'2px 10px', fontSize:'11px' }}>
+                        <span style={{ background:'#f9fafb', color:'#6b7280', border:'1px solid #eef0f2', borderRadius:'20px', padding:'2px 10px', fontSize:'11px' }}>
                           {subjectLabel}
                         </span>
                       )}
                     </div>
                   </div>
-                  {cls.zoom_join_url && (
-                    <a href={cls.zoom_join_url} target="_blank" rel="noreferrer" style={{
-                      display:'inline-block', background:'#2D8CFF', color:'white', textDecoration:'none',
+                  {link && (
+                    <a href={link.url} target="_blank" rel="noreferrer" style={{
+                      display:'inline-block', background:'#257de0', color:'white', textDecoration:'none',
                       padding:'8px 14px', borderRadius:'8px', fontSize:'12px', fontWeight:700, whiteSpace:'nowrap', flexShrink:0,
                     }}>
-                      Entrar no Zoom
+                      Entrar no {link.nome}
                     </a>
                   )}
                 </div>
@@ -223,7 +225,7 @@ export default async function ProfessorDashboard() {
         {/* Upcoming this week */}
         {(upcomingClasses ?? []).length > 0 && (
           <section style={{ marginBottom:'32px' }}>
-            <p style={{ margin:'0 0 12px', fontSize:'11px', fontWeight:700, color:'#9dbfa9', textTransform:'uppercase', letterSpacing:'1px' }}>
+            <p style={{ margin:'0 0 12px', fontSize:'11px', fontWeight:700, color:'#6b7280', textTransform:'uppercase', letterSpacing:'1px' }}>
               Próximas aulas
             </p>
             {(upcomingClasses ?? []).map((cls: any) => {
@@ -238,22 +240,22 @@ export default async function ProfessorDashboard() {
               return (
                 <div key={cls.id} style={{
                   background:'white', borderRadius:'12px', padding:'14px 16px', marginBottom:'8px',
-                  border:'1px solid #e8f0e8', display:'flex', alignItems:'center', gap:'14px',
+                  border:'1px solid #eef0f2', display:'flex', alignItems:'center', gap:'14px',
                 }}>
                   <div style={{ textAlign:'center', minWidth:'44px' }}>
-                    <p style={{ margin:0, fontSize:'11px', color:'#9dbfa9', textTransform:'capitalize' }}>
+                    <p style={{ margin:0, fontSize:'11px', color:'#6b7280', textTransform:'capitalize' }}>
                       {format(startBrt,'EEE',{locale:ptBR})}
                     </p>
-                    <p style={{ margin:0, fontSize:'22px', fontWeight:800, color:'#0d2e1e', lineHeight:1 }}>
+                    <p style={{ margin:0, fontSize:'22px', fontWeight:800, color:'#111827', lineHeight:1 }}>
                       {format(startBrt,'dd')}
                     </p>
                   </div>
-                  <div style={{ width:'1px', alignSelf:'stretch', background:'#e8f0e8' }} />
+                  <div style={{ width:'1px', alignSelf:'stretch', background:'#eef0f2' }} />
                   <div style={{ flex:1 }}>
-                    <p style={{ margin:'0 0 1px', fontSize:'14px', fontWeight:700, color:'#0d2e1e' }}>
+                    <p style={{ margin:'0 0 1px', fontSize:'14px', fontWeight:700, color:'#111827' }}>
                       {student?.name ?? '—'}
                     </p>
-                    <p style={{ margin:0, fontSize:'12px', color:'#6b8c6b' }}>
+                    <p style={{ margin:0, fontSize:'12px', color:'#6b7280' }}>
                       {timeStr} · {LEVEL_LABELS[cls.level] ?? cls.level}
                       {cls.subject ? ` · ${SUBJECT_LABELS[cls.subject] ?? cls.subject}` : ''}
                     </p>
@@ -266,7 +268,7 @@ export default async function ProfessorDashboard() {
 
         {/* Monthly stats */}
         <section>
-          <p style={{ margin:'0 0 12px', fontSize:'11px', fontWeight:700, color:'#9dbfa9', textTransform:'uppercase', letterSpacing:'1px' }}>
+          <p style={{ margin:'0 0 12px', fontSize:'11px', fontWeight:700, color:'#6b7280', textTransform:'uppercase', letterSpacing:'1px' }}>
             <span style={{ textTransform:'capitalize' }}>{monthLabel}</span> — aulas por nível
           </p>
           <div style={{ display:'grid', gridTemplateColumns:'repeat(2,1fr)', gap:'10px' }}>
@@ -282,7 +284,7 @@ export default async function ProfessorDashboard() {
                     {LEVEL_LABELS[lvl]}
                   </p>
                   <p style={{ margin:0, fontSize:'36px', fontWeight:800, color:lc.color, lineHeight:1 }}>{count}</p>
-                  <p style={{ margin:'4px 0 0', fontSize:'11px', color:'#9dbfa9' }}>
+                  <p style={{ margin:'4px 0 0', fontSize:'11px', color:'#6b7280' }}>
                     {count === 1 ? 'aula' : 'aulas'}
                   </p>
                 </div>

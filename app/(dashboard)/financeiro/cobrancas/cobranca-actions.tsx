@@ -47,7 +47,7 @@ export function CobrancaActions({ chargeId, status }: CobrancaActionsProps) {
       <DropdownMenuContent align="end">
         {status !== 'pago' && (
           <DropdownMenuItem onClick={() => updateStatus('pago')}>
-            <CheckCircle className="h-4 w-4 mr-2 text-green-600" />
+            <CheckCircle className="h-4 w-4 mr-2 text-emerald-700" />
             Marcar como Pago
           </DropdownMenuItem>
         )}
@@ -59,7 +59,7 @@ export function CobrancaActions({ chargeId, status }: CobrancaActionsProps) {
         )}
         {status === 'pago' && (
           <DropdownMenuItem onClick={() => updateStatus('pendente')}>
-            <AlertCircle className="h-4 w-4 mr-2 text-slate-500" />
+            <AlertCircle className="h-4 w-4 mr-2 text-gray-500" />
             Reverter para Pendente
           </DropdownMenuItem>
         )}

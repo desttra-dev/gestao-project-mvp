@@ -54,7 +54,7 @@ export default async function LancamentosPage({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-h1">Lançamentos</h1>
-          <p className="text-body mt-1" style={{ color: '#6b8c6b' }}>{periodoLabel} · {transactions?.length ?? 0} registros</p>
+          <p className="text-body mt-1" style={{ color: '#6b7280' }}>{periodoLabel} · {transactions?.length ?? 0} registros</p>
         </div>
         <div className="flex items-center gap-2 flex-shrink-0">
           <LancamentosExport />
@@ -74,28 +74,28 @@ export default async function LancamentosPage({
         <Card>
           <CardContent className="pt-5">
             <div className="flex items-center gap-2 mb-1">
-              <TrendingUp className="h-4 w-4" style={{ color: '#1e6b40' }} />
-              <span className="text-label" style={{ color: '#4a5a4a' }}>Entradas BRL</span>
+              <TrendingUp className="h-4 w-4" style={{ color: '#1d4f8f' }} />
+              <span className="text-label" style={{ color: '#374151' }}>Entradas BRL</span>
             </div>
-            <p className="text-h2" style={{ color: '#1e6b40' }}>{fmt(entradasBRL, 'BRL')}</p>
+            <p className="text-h2" style={{ color: '#1d4f8f' }}>{fmt(entradasBRL, 'BRL')}</p>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="pt-5">
             <div className="flex items-center gap-2 mb-1">
-              <TrendingUp className="h-4 w-4" style={{ color: '#2da862' }} />
-              <span className="text-label" style={{ color: '#4a5a4a' }}>Entradas EUR</span>
+              <TrendingUp className="h-4 w-4" style={{ color: '#257de0' }} />
+              <span className="text-label" style={{ color: '#374151' }}>Entradas EUR</span>
             </div>
-            <p className="text-h2" style={{ color: '#2da862' }}>{fmt(entradasEUR, 'EUR')}</p>
+            <p className="text-h2" style={{ color: '#257de0' }}>{fmt(entradasEUR, 'EUR')}</p>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="pt-5">
             <div className="flex items-center gap-2 mb-1">
-              <TrendingDown className="h-4 w-4" style={{ color: '#b91c1c' }} />
-              <span className="text-label" style={{ color: '#4a5a4a' }}>Saídas BRL</span>
+              <TrendingDown className="h-4 w-4" style={{ color: '#b42318' }} />
+              <span className="text-label" style={{ color: '#374151' }}>Saídas BRL</span>
             </div>
-            <p className="text-h2" style={{ color: '#b91c1c' }}>{fmt(saidasBRL, 'BRL')}</p>
+            <p className="text-h2" style={{ color: '#b42318' }}>{fmt(saidasBRL, 'BRL')}</p>
           </CardContent>
         </Card>
       </div>
@@ -117,39 +117,39 @@ export default async function LancamentosPage({
             <TableBody>
               {(transactions ?? []).length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={7} className="text-center py-12" style={{ color: '#9dbfa9' }}>
+                  <TableCell colSpan={7} className="text-center py-12" style={{ color: '#6b7280' }}>
                     Nenhum lançamento neste período.
                   </TableCell>
                 </TableRow>
               ) : (
                 (transactions ?? []).map((t) => (
                   <TableRow key={t.id}>
-                    <TableCell className="whitespace-nowrap" style={{ color: '#4a5a4a' }}>
+                    <TableCell className="whitespace-nowrap" style={{ color: '#374151' }}>
                       {format(new Date(t.transaction_date), 'dd/MM/yyyy', { locale: ptBR })}
                     </TableCell>
                     <TableCell>
                       {t.type === 'entrada' ? (
-                        <span className="inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full" style={{ backgroundColor: '#e8faf0', color: '#1e6b40' }}>
+                        <span className="inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full" style={{ backgroundColor: '#eaf2fc', color: '#1d4f8f' }}>
                           <TrendingUp className="h-3 w-3" /> Entrada
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full" style={{ backgroundColor: '#fee2e2', color: '#b91c1c' }}>
+                        <span className="inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full" style={{ backgroundColor: '#fef3f2', color: '#b42318' }}>
                           <TrendingDown className="h-3 w-3" /> Saída
                         </span>
                       )}
                     </TableCell>
                     <TableCell>
-                      <p className="font-medium" style={{ color: '#0d2e1e' }}>{t.description}</p>
-                      {t.notes && <p className="text-xs" style={{ color: '#6b8c6b' }}>{t.notes}</p>}
+                      <p className="font-medium" style={{ color: '#111827' }}>{t.description}</p>
+                      {t.notes && <p className="text-xs" style={{ color: '#6b7280' }}>{t.notes}</p>}
                     </TableCell>
-                    <TableCell style={{ color: '#4a5a4a' }}>
+                    <TableCell style={{ color: '#374151' }}>
                       <p>{(t.student as any)?.name ?? (t.professor as any)?.name ?? '—'}</p>
-                      {t.responsible_name && <p className="text-xs" style={{ color: '#6b8c6b' }}>Resp: {t.responsible_name}</p>}
+                      {t.responsible_name && <p className="text-xs" style={{ color: '#6b7280' }}>Resp: {t.responsible_name}</p>}
                     </TableCell>
                     <TableCell>
                       {t.category ? <Badge variant="outline">{categoryLabels[t.category] ?? t.category}</Badge> : '—'}
                     </TableCell>
-                    <TableCell className="text-right font-semibold" style={{ color: t.type === 'entrada' ? '#1e6b40' : '#b91c1c' }}>
+                    <TableCell className="text-right font-semibold" style={{ color: t.type === 'entrada' ? '#1d4f8f' : '#b42318' }}>
                       {t.type === 'saida' ? '-' : ''}{fmt(t.amount, t.currency)}
                     </TableCell>
                     <TableCell>

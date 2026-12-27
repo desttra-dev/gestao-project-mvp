@@ -24,9 +24,9 @@ export default async function AlunosPage() {
         <div>
           <h1 className="text-h1">Alunos</h1>
           <p className="text-body mt-1">
-            <span style={{ color: '#1e6b40', fontWeight: 600 }}>{ativos} ativos</span>
+            <span style={{ color: '#1d4f8f', fontWeight: 600 }}>{ativos} ativos</span>
             {' · '}
-            <span style={{ color: '#6b8c6b' }}>{total} no total</span>
+            <span style={{ color: '#6b7280' }}>{total} no total</span>
           </p>
         </div>
         <div className="flex items-center gap-2 flex-shrink-0">

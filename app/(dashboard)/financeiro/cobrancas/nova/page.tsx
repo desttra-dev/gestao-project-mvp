@@ -23,7 +23,7 @@ export default async function NovaCobrancaPage() {
             Voltar
           </Button>
         </Link>
-        <h1 className="text-2xl font-bold text-slate-900">Nova Cobrança</h1>
+        <h1 className="text-h1">Nova Cobrança</h1>
       </div>
       <CobrancaForm students={students ?? []} enrollments={enrollments ?? []} />
     </div>

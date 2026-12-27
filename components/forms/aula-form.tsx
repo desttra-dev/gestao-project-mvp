@@ -12,7 +12,8 @@ import type { Student, Professor, Class } from '@/lib/types'
 import { createAulaGoogleEvent } from '@/app/actions/aulas'
 import { addDays, addWeeks, format } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
-import { CalendarDays, Calendar, Search, X } from 'lucide-react'
+import { CalendarDays, Calendar, Search, Video, X } from 'lucide-react'
+import { linkDaAula } from '@/lib/aula-link'
 
 // ─── Data ─────────────────────────────────────────────────────────────────────
 
@@ -83,6 +84,20 @@ function computeEndsAt(scheduledAt: string, endsAtTime: string): string | null {
   return d.toISOString()
 }
 
+async function pedirMeet(aulaId: string, somenteConferir: boolean): Promise<{ error?: string; avisos: string[] }> {
+  try {
+    const res = await fetch('/api/aulas/meet', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ aulaId, somenteConferir }),
+    })
+    const data = await res.json() as { error?: string; avisos?: string[] }
+    return { error: res.ok ? undefined : (data.error ?? 'Não foi possível criar o link'), avisos: data.avisos ?? [] }
+  } catch {
+    return { error: 'Sem resposta do servidor', avisos: [] }
+  }
+}
+
 // ─── Chip ─────────────────────────────────────────────────────────────────────
 
 function Chip({ label, selected, onClick }: { label: string; selected: boolean; onClick: () => void }) {
@@ -92,9 +107,9 @@ function Chip({ label, selected, onClick }: { label: string; selected: boolean; 
       onClick={onClick}
       className="px-3 py-1.5 rounded-full text-sm font-medium border transition-all"
       style={{
-        backgroundColor: selected ? '#1e6b40' : 'white',
-        color:           selected ? 'white'    : '#4a5a4a',
-        borderColor:     selected ? '#1e6b40'  : '#d4e8d4',
+        backgroundColor: selected ? '#111827' : 'white',
+        color:           selected ? 'white'    : '#374151',
+        borderColor:     selected ? '#111827'  : '#e5e7eb',
       }}
     >
       {label}
@@ -128,7 +143,7 @@ function StudentSearch({ students, value, onChange }: {
   return (
     <div className="relative">
       <div className="relative">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 pointer-events-none" style={{ color: '#9dbfa9' }} />
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 pointer-events-none" style={{ color: '#6b7280' }} />
         <input
           ref={inputRef}
           value={selected ? selected.name : query}
@@ -138,31 +153,31 @@ function StudentSearch({ students, value, onChange }: {
           placeholder="Buscar aluno..."
           className="w-full pl-9 py-2.5 rounded-lg border text-sm outline-none transition-colors"
           style={{
-            borderColor:     value ? '#1e6b40' : '#d4e8d4',
+            borderColor:     value ? '#111827' : '#e5e7eb',
             paddingRight:    value ? '36px' : '12px',
-            backgroundColor: value ? '#f5fdf8' : 'white',
-            color: '#0d2e1e',
+            backgroundColor: value ? '#ffffff' : 'white',
+            color: '#111827',
           }}
         />
         {value && (
           <button type="button" onClick={() => { onChange(''); setQuery(''); inputRef.current?.focus() }}
             className="absolute right-3 top-1/2 -translate-y-1/2 p-0.5 rounded-full hover:bg-gray-100">
-            <X className="h-3.5 w-3.5" style={{ color: '#6b8c6b' }} />
+            <X className="h-3.5 w-3.5" style={{ color: '#6b7280' }} />
           </button>
         )}
       </div>
       {open && !selected && (
         <div className="absolute z-50 w-full mt-1 rounded-xl border shadow-lg overflow-hidden"
-          style={{ borderColor: '#d4e8d4', backgroundColor: 'white', maxHeight: 220, overflowY: 'auto' }}>
+          style={{ borderColor: '#e5e7eb', backgroundColor: 'white', maxHeight: 220, overflowY: 'auto' }}>
           {filtered.length === 0 ? (
-            <p className="px-4 py-3 text-sm" style={{ color: '#9dbfa9' }}>Nenhum aluno encontrado</p>
+            <p className="px-4 py-3 text-sm" style={{ color: '#6b7280' }}>Nenhum aluno encontrado</p>
           ) : filtered.map(s => (
             <button key={s.id} type="button" onMouseDown={() => handleSelect(s.id)}
-              className="w-full text-left px-4 py-2.5 text-sm transition-colors hover:bg-verde-gelo"
-              style={{ color: '#0d2e1e' }}>
+              className="w-full text-left px-4 py-2.5 text-sm transition-colors hover:bg-gray-50"
+              style={{ color: '#111827' }}>
               <span className="font-medium">{s.name}</span>
               {s.responsible_name && (
-                <span className="ml-2 text-xs" style={{ color: '#9dbfa9' }}>{s.responsible_name}</span>
+                <span className="ml-2 text-xs" style={{ color: '#6b7280' }}>{s.responsible_name}</span>
               )}
             </button>
           ))}
@@ -198,7 +213,7 @@ function ProfessorSearch({ professors, value, onChange }: {
   return (
     <div className="relative">
       <div className="relative">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 pointer-events-none" style={{ color: '#9dbfa9' }} />
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 pointer-events-none" style={{ color: '#6b7280' }} />
         <input
           ref={inputRef}
           value={selected ? selected.name : query}
@@ -208,28 +223,28 @@ function ProfessorSearch({ professors, value, onChange }: {
           placeholder="Buscar professor..."
           className="w-full pl-9 py-2.5 rounded-lg border text-sm outline-none transition-colors"
           style={{
-            borderColor:     value ? '#1e6b40' : '#d4e8d4',
+            borderColor:     value ? '#111827' : '#e5e7eb',
             paddingRight:    value ? '36px' : '12px',
-            backgroundColor: value ? '#f5fdf8' : 'white',
-            color: '#0d2e1e',
+            backgroundColor: value ? '#ffffff' : 'white',
+            color: '#111827',
           }}
         />
         {value && (
           <button type="button" onClick={() => { onChange(''); setQuery(''); inputRef.current?.focus() }}
             className="absolute right-3 top-1/2 -translate-y-1/2 p-0.5 rounded-full hover:bg-gray-100">
-            <X className="h-3.5 w-3.5" style={{ color: '#6b8c6b' }} />
+            <X className="h-3.5 w-3.5" style={{ color: '#6b7280' }} />
           </button>
         )}
       </div>
       {open && !selected && (
         <div className="absolute z-50 w-full mt-1 rounded-xl border shadow-lg overflow-hidden"
-          style={{ borderColor: '#d4e8d4', backgroundColor: 'white', maxHeight: 220, overflowY: 'auto' }}>
+          style={{ borderColor: '#e5e7eb', backgroundColor: 'white', maxHeight: 220, overflowY: 'auto' }}>
           {filtered.length === 0 ? (
-            <p className="px-4 py-3 text-sm" style={{ color: '#9dbfa9' }}>Nenhum professor encontrado</p>
+            <p className="px-4 py-3 text-sm" style={{ color: '#6b7280' }}>Nenhum professor encontrado</p>
           ) : filtered.map(p => (
             <button key={p.id} type="button" onMouseDown={() => handleSelect(p.id)}
-              className="w-full text-left px-4 py-2.5 text-sm transition-colors hover:bg-verde-gelo"
-              style={{ color: '#0d2e1e' }}>
+              className="w-full text-left px-4 py-2.5 text-sm transition-colors hover:bg-gray-50"
+              style={{ color: '#111827' }}>
               <span className="font-medium">{p.name}</span>
             </button>
           ))}
@@ -254,6 +269,7 @@ export function AulaForm({ students, professors, aula }: AulaFormProps) {
   const [loading, setLoading]               = useState(false)
   const [showSeriesDialog, setShowSeriesDialog] = useState(false)
   const isEditing = !!aula
+  const link      = aula ? linkDaAula(aula) : null
   const hasSeries = isEditing && !!aula?.series_id
 
   const defaultDt = format(new Date(), "yyyy-MM-dd'T'HH:mm")
@@ -358,7 +374,26 @@ export function AulaForm({ students, professors, aula }: AulaFormProps) {
       toast.success(`${total} aula${total !== 1 ? 's' : ''} atualizada${total !== 1 ? 's' : ''}!`)
     }
 
+    // Se o professor mudou, ele precisa virar coorganizador da sala para a gravação começar
+    if (aula?.meet_space_name && form.teacher_id !== aula.teacher_id) {
+      const r = await pedirMeet(aula.id, true)
+      r.avisos.forEach(a => toast.warning(a, { duration: 12_000 }))
+    }
+
     router.push('/aulas')
+    router.refresh()
+  }
+
+  const gerarMeet = async () => {
+    if (!window.confirm(aula?.series_id
+      ? 'Criar um link novo do Meet para esta aula e as próximas da série? O professor e a família recebem o link por e-mail.'
+      : 'Criar o link do Meet para esta aula? O professor e a família recebem o link por e-mail.')) return
+    setLoading(true)
+    const r = await pedirMeet(aula!.id, false)
+    setLoading(false)
+    if (r.error) { toast.error(r.error); return }
+    toast.success('Link do Meet criado e enviado.')
+    r.avisos.forEach(a => toast.warning(a, { duration: 12_000 }))
     router.refresh()
   }
 
@@ -438,7 +473,11 @@ export function AulaForm({ students, professors, aula }: AulaFormProps) {
           level:   form.level,
           notes:   form.notes || null,
         }),
-      }).catch(err => console.error('[post-create]', err))
+      }).then(async r => {
+        const { avisos } = await r.json() as { avisos?: string[] }
+        avisos?.forEach(a => toast.warning(a, { duration: 12_000 }))
+        router.refresh()
+      }).catch(() => toast.error('A aula foi salva, mas o link pode não ter sido criado. Confira na tela da aula.'))
     }
 
     router.push('/aulas')
@@ -457,26 +496,26 @@ export function AulaForm({ students, professors, aula }: AulaFormProps) {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
           <div className="bg-white rounded-2xl shadow-xl p-6 max-w-sm w-full mx-4 space-y-4">
             <div>
-              <p className="font-semibold text-base" style={{ color: '#0d2e1e' }}>Esta aula faz parte de uma série</p>
-              <p className="text-sm mt-1" style={{ color: '#6b8c6b' }}>O que você deseja alterar?</p>
+              <p className="font-semibold text-base" style={{ color: '#111827' }}>Esta aula faz parte de uma série</p>
+              <p className="text-sm mt-1" style={{ color: '#6b7280' }}>O que você deseja alterar?</p>
             </div>
             <div className="space-y-2">
               <button onClick={() => doSave('single')}
                 className="w-full flex items-center gap-3 p-3 rounded-xl border text-left hover:bg-gray-50"
-                style={{ borderColor: '#d4e8d4' }}>
-                <Calendar className="h-5 w-5 flex-shrink-0" style={{ color: '#1e6b40' }} />
+                style={{ borderColor: '#e5e7eb' }}>
+                <Calendar className="h-5 w-5 flex-shrink-0" style={{ color: '#1d4f8f' }} />
                 <div>
-                  <p className="text-sm font-semibold" style={{ color: '#0d2e1e' }}>Só esta aula</p>
-                  <p className="text-xs" style={{ color: '#6b8c6b' }}>As outras aulas não serão afetadas</p>
+                  <p className="text-sm font-semibold" style={{ color: '#111827' }}>Só esta aula</p>
+                  <p className="text-xs" style={{ color: '#6b7280' }}>As outras aulas não serão afetadas</p>
                 </div>
               </button>
               <button onClick={() => doSave('following')}
                 className="w-full flex items-center gap-3 p-3 rounded-xl border text-left hover:bg-gray-50"
-                style={{ borderColor: '#d4e8d4' }}>
-                <CalendarDays className="h-5 w-5 flex-shrink-0" style={{ color: '#1e6b40' }} />
+                style={{ borderColor: '#e5e7eb' }}>
+                <CalendarDays className="h-5 w-5 flex-shrink-0" style={{ color: '#1d4f8f' }} />
                 <div>
-                  <p className="text-sm font-semibold" style={{ color: '#0d2e1e' }}>Esta e as seguintes</p>
-                  <p className="text-xs" style={{ color: '#6b8c6b' }}>Aplica a esta e todas as próximas da série</p>
+                  <p className="text-sm font-semibold" style={{ color: '#111827' }}>Esta e as seguintes</p>
+                  <p className="text-xs" style={{ color: '#6b7280' }}>Aplica a esta e todas as próximas da série</p>
                 </div>
               </button>
             </div>
@@ -492,7 +531,7 @@ export function AulaForm({ students, professors, aula }: AulaFormProps) {
               <CardTitle>{isEditing ? 'Editar Aula' : 'Nova Aula'}</CardTitle>
               {hasSeries && (
                 <span className="text-xs px-2 py-0.5 rounded-full font-medium"
-                  style={{ backgroundColor: '#e8faf0', color: '#1e6b40' }}>Série semanal</span>
+                  style={{ backgroundColor: '#eaf2fc', color: '#1d4f8f' }}>Série semanal</span>
               )}
             </div>
           </CardHeader>
@@ -512,6 +551,23 @@ export function AulaForm({ students, professors, aula }: AulaFormProps) {
                       onClick={() => setForm(f => ({ ...f, status: s.value }))} />
                   ))}
                 </div>
+              </div>
+            )}
+
+            {/* Link (edit only) */}
+            {isEditing && (
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-2.5">
+                {link ? (
+                  <a href={link.url} target="_blank" rel="noreferrer" className="flex items-center gap-2 text-sm min-w-0" style={{ color: '#1d4f8f' }}>
+                    <Video className="h-4 w-4 flex-shrink-0" />
+                    <span className="truncate">Abrir no {link.nome}</span>
+                  </a>
+                ) : <span className="text-sm" style={{ color: '#6b7280' }}>Aula sem link</span>}
+                {link?.nome !== 'Meet' && aula?.status === 'agendada' && (
+                  <Button type="button" variant="outline" size="sm" onClick={gerarMeet} disabled={loading}>
+                    {link ? 'Trocar para o Meet' : 'Gerar link do Meet'}
+                  </Button>
+                )}
               </div>
             )}
 
@@ -540,7 +596,7 @@ export function AulaForm({ students, professors, aula }: AulaFormProps) {
                   onChange={e => setTime(e.target.value)}
                   required
                   className="rounded-lg border px-3 py-2.5 text-sm outline-none transition-colors"
-                  style={{ borderColor: timeValue ? '#1e6b40' : '#d4e8d4', color: timeValue ? '#0d2e1e' : '#9dbfa9', backgroundColor: timeValue ? '#f5fdf8' : 'white' }}
+                  style={{ borderColor: timeValue ? '#111827' : '#e5e7eb', color: timeValue ? '#111827' : '#6b7280', backgroundColor: timeValue ? '#ffffff' : 'white' }}
                 >
                   <option value="">Horário</option>
                   {TIME_OPTIONS.map(t => (
@@ -563,11 +619,11 @@ export function AulaForm({ students, professors, aula }: AulaFormProps) {
                     onClick={() => setForm(f => ({ ...f, ends_at_time: '' }))} />
                 </div>
                 <div className="flex items-center gap-2 mt-1">
-                  <span className="text-sm" style={{ color: '#6b8c6b' }}>Término:</span>
+                  <span className="text-sm" style={{ color: '#6b7280' }}>Término:</span>
                   <input type="time" value={form.ends_at_time}
                     onChange={e => setForm(f => ({ ...f, ends_at_time: e.target.value }))}
                     className="px-2 py-1.5 rounded-lg border text-sm w-28 outline-none"
-                    style={{ borderColor: '#d4e8d4', color: '#0d2e1e' }} />
+                    style={{ borderColor: '#e5e7eb', color: '#111827' }} />
                 </div>
               </div>
             )}
@@ -585,7 +641,7 @@ export function AulaForm({ students, professors, aula }: AulaFormProps) {
 
             {/* Matéria */}
             <div className="space-y-2">
-              <Label>Matéria <span style={{ color: '#9dbfa9', fontWeight: 400 }}>(opcional)</span></Label>
+              <Label>Matéria <span style={{ color: '#6b7280', fontWeight: 400 }}>(opcional)</span></Label>
               <div className="flex flex-wrap gap-2">
                 <Chip label="Nenhuma" selected={!form.subject}
                   onClick={() => setForm(f => ({ ...f, subject: '' }))} />
@@ -608,26 +664,26 @@ export function AulaForm({ students, professors, aula }: AulaFormProps) {
                 </div>
                 {form.repeat === 'weekly' && (
                   <div className="space-y-1.5 mt-2">
-                    <Label style={{ fontSize: 12, color: '#6b8c6b' }}>Repetir até</Label>
+                    <Label style={{ fontSize: 12, color: '#6b7280' }}>Repetir até</Label>
                     <Input type="date" value={form.repeat_until} min={dateValue}
                       onChange={e => setForm(f => ({ ...f, repeat_until: e.target.value }))} required />
                   </div>
                 )}
                 {previewDates.length > 1 && (
                   <div className="rounded-lg p-3 space-y-1.5 mt-2"
-                    style={{ backgroundColor: '#e8faf0', border: '1px solid #d4e8d4' }}>
-                    <p className="text-xs font-semibold" style={{ color: '#1e6b40' }}>
+                    style={{ backgroundColor: '#eaf2fc', border: '1px solid #e5e7eb' }}>
+                    <p className="text-xs font-semibold" style={{ color: '#1d4f8f' }}>
                       {previewDates.length} aulas serão criadas:
                     </p>
                     <div className="flex flex-wrap gap-1">
                       {previewDates.slice(0, 8).map((d, i) => (
                         <span key={i} className="text-xs px-1.5 py-0.5 rounded"
-                          style={{ backgroundColor: 'white', color: '#1e6b40', border: '1px solid #d4e8d4' }}>
+                          style={{ backgroundColor: 'white', color: '#1d4f8f', border: '1px solid #e5e7eb' }}>
                           {format(d, 'dd/MM (EEE)', { locale: ptBR })}
                         </span>
                       ))}
                       {previewDates.length > 8 && (
-                        <span className="text-xs px-1.5 py-0.5" style={{ color: '#6b8c6b' }}>
+                        <span className="text-xs px-1.5 py-0.5" style={{ color: '#6b7280' }}>
                           +{previewDates.length - 8} mais
                         </span>
                       )}
@@ -639,11 +695,11 @@ export function AulaForm({ students, professors, aula }: AulaFormProps) {
 
             {/* Observações */}
             <div className="space-y-2">
-              <Label htmlFor="notes">Observações <span style={{ color: '#9dbfa9', fontWeight: 400 }}>(opcional)</span></Label>
+              <Label htmlFor="notes">Observações <span style={{ color: '#6b7280', fontWeight: 400 }}>(opcional)</span></Label>
               <textarea id="notes" value={form.notes} rows={3}
                 onChange={e => setForm(f => ({ ...f, notes: e.target.value }))}
                 className="w-full rounded-lg border px-3 py-2 text-sm resize-none outline-none"
-                style={{ borderColor: '#d4e8d4', color: '#0d2e1e' }} />
+                style={{ borderColor: '#e5e7eb', color: '#111827' }} />
             </div>
 
             {/* Submit */}

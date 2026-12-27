@@ -55,22 +55,22 @@ export function ExportForm({ professors }: { professors: Prof[] }) {
   }
 
   const label = (text: string) => (
-    <p style={{ margin: '0 0 6px', fontSize: '12px', fontWeight: 600, color: '#475569' }}>{text}</p>
+    <p style={{ margin: '0 0 6px', fontSize: '12px', fontWeight: 600, color: '#4b5563' }}>{text}</p>
   )
 
   return (
-    <div style={{ background: 'white', borderRadius: '14px', border: '1px solid #e2e8f0', padding: '28px' }}>
+    <div style={{ background: 'white', borderRadius: '14px', border: '1px solid #e5e7eb', padding: '28px' }}>
 
       {/* Período */}
       <div style={{ marginBottom: '24px' }}>
         {label('Período')}
         <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
           <div style={{ flex: 1, minWidth: '140px' }}>
-            <p style={{ margin: '0 0 4px', fontSize: '11px', color: '#94a3b8' }}>De</p>
+            <p style={{ margin: '0 0 4px', fontSize: '11px', color: '#9ca3af' }}>De</p>
             <Input type="date" value={de}  onChange={e => setDe(e.target.value)}  />
           </div>
           <div style={{ flex: 1, minWidth: '140px' }}>
-            <p style={{ margin: '0 0 4px', fontSize: '11px', color: '#94a3b8' }}>Até</p>
+            <p style={{ margin: '0 0 4px', fontSize: '11px', color: '#9ca3af' }}>Até</p>
             <Input type="date" value={ate} onChange={e => setAte(e.target.value)} />
           </div>
         </div>
@@ -86,8 +86,8 @@ export function ExportForm({ professors }: { professors: Prof[] }) {
               onClick={() => { setDe(op.de); setAte(op.ate) }}
               style={{
                 padding: '4px 12px', borderRadius: '20px', fontSize: '12px', cursor: 'pointer',
-                border: '1px solid #e2e8f0', background: de === op.de && ate === op.ate ? '#1e6b40' : 'white',
-                color:  de === op.de && ate === op.ate ? 'white' : '#475569',
+                border: '1px solid #e5e7eb', background: de === op.de && ate === op.ate ? '#111827' : 'white',
+                color:  de === op.de && ate === op.ate ? 'white' : '#4b5563',
                 fontWeight: 500,
               }}
             >
@@ -104,10 +104,10 @@ export function ExportForm({ professors }: { professors: Prof[] }) {
           {STATUS_OPTIONS.map(opt => {
             const active = statuses.includes(opt.value)
             const colors: Record<string, { bg: string; border: string; color: string }> = {
-              agendada:  { bg: '#eff6ff', border: '#bfdbfe', color: '#1d4ed8' },
-              realizada: { bg: '#dcfce7', border: '#86efac', color: '#166534' },
-              cancelada: { bg: '#fee2e2', border: '#fca5a5', color: '#991b1b' },
-              remarcada: { bg: '#fef3c7', border: '#fcd34d', color: '#92400e' },
+              agendada:  { bg: '#eaf2fc', border: '#bfd8f6', color: '#1d4f8f' },
+              realizada: { bg: '#ecfdf3', border: '#b7e1c7', color: '#047857' },
+              cancelada: { bg: '#fef3f2', border: '#f5c2bd', color: '#b42318' },
+              remarcada: { bg: '#fffaeb', border: '#fcd34d', color: '#b45309' },
             }
             const c = colors[opt.value]
             return (
@@ -116,9 +116,9 @@ export function ExportForm({ professors }: { professors: Prof[] }) {
                 onClick={() => toggleStatus(opt.value)}
                 style={{
                   padding: '6px 14px', borderRadius: '20px', fontSize: '13px', cursor: 'pointer',
-                  border: `1.5px solid ${active ? c.border : '#e2e8f0'}`,
+                  border: `1.5px solid ${active ? c.border : '#e5e7eb'}`,
                   background: active ? c.bg : 'white',
-                  color: active ? c.color : '#94a3b8',
+                  color: active ? c.color : '#9ca3af',
                   fontWeight: active ? 700 : 400,
                 }}
               >
@@ -141,8 +141,8 @@ export function ExportForm({ professors }: { professors: Prof[] }) {
           value={professorId}
           onChange={e => setProfessorId(e.target.value)}
           style={{
-            width: '100%', border: '1px solid #e2e8f0', borderRadius: '8px',
-            padding: '9px 12px', fontSize: '14px', color: '#0d2e1e',
+            width: '100%', border: '1px solid #e5e7eb', borderRadius: '8px',
+            padding: '9px 12px', fontSize: '14px', color: '#111827',
             background: 'white', outline: 'none',
           }}
         >
@@ -161,18 +161,18 @@ export function ExportForm({ professors }: { professors: Prof[] }) {
           value={aluno}
           onChange={e => setAluno(e.target.value)}
         />
-        <p style={{ margin: '4px 0 0', fontSize: '11px', color: '#94a3b8' }}>
+        <p style={{ margin: '4px 0 0', fontSize: '11px', color: '#9ca3af' }}>
           Deixe em branco para incluir todos os alunos.
         </p>
       </div>
 
       {/* Resumo + botão */}
-      <div style={{ borderTop: '1px solid #f1f5f9', paddingTop: '20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
+      <div style={{ borderTop: '1px solid #f3f4f6', paddingTop: '20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
         <div>
-          <p style={{ margin: '0 0 2px', fontSize: '13px', fontWeight: 600, color: '#0d2e1e' }}>
+          <p style={{ margin: '0 0 2px', fontSize: '13px', fontWeight: 600, color: '#111827' }}>
             Pronto para exportar
           </p>
-          <p style={{ margin: 0, fontSize: '12px', color: '#94a3b8' }}>
+          <p style={{ margin: 0, fontSize: '12px', color: '#9ca3af' }}>
             Período: {de} a {ate}
             {professorId && professors.find(p => p.id === professorId) && (
               <> · {professors.find(p => p.id === professorId)?.name}</>

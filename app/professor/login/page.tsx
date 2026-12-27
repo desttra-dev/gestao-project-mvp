@@ -35,40 +35,40 @@ export default function ProfessorLoginPage() {
 
   return (
     <div style={{
-      minHeight: '100vh', background: 'linear-gradient(135deg,#0d2e1e,#1e6b40)',
+      minHeight: '100vh', background: '#f3f4f6',
       display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px',
     }}>
       <div style={{
         width: '100%', maxWidth: '380px', background: 'white',
         borderRadius: '20px', overflow: 'hidden', boxShadow: '0 20px 60px rgba(0,0,0,0.3)',
       }}>
-        <div style={{ background: 'linear-gradient(135deg,#1e6b40,#2da862)', padding: '32px', textAlign: 'center' }}>
+        <div style={{ background: '#111827', padding: '32px', textAlign: 'center' }}>
           <p style={{ margin: 0, color: 'white', fontSize: '22px', fontWeight: 800, letterSpacing: '-0.5px' }}>
             Desttra Educação
           </p>
-          <p style={{ margin: '6px 0 0', color: '#a7d4b8', fontSize: '13px' }}>Portal do Professor</p>
+          <p style={{ margin: '6px 0 0', color: '#bfd8f6', fontSize: '13px' }}>Portal do Professor</p>
         </div>
 
         <form onSubmit={handleSubmit} style={{ padding: '32px' }}>
           <div style={{ marginBottom: '16px' }}>
-            <label style={{ display: 'block', fontSize: '13px', color: '#6b8c6b', marginBottom: '6px', fontWeight: 600 }}>
+            <label style={{ display: 'block', fontSize: '13px', color: '#6b7280', marginBottom: '6px', fontWeight: 600 }}>
               Email
             </label>
             <input
               type="email" value={email} onChange={e => setEmail(e.target.value)} required
               placeholder="seu@email.com"
               style={{
-                width: '100%', padding: '10px 12px', border: '1.5px solid #d4e8d4',
+                width: '100%', padding: '10px 12px', border: '1.5px solid #e5e7eb',
                 borderRadius: '8px', fontSize: '14px', outline: 'none', boxSizing: 'border-box',
-                color: '#0d2e1e',
+                color: '#111827',
               }}
             />
           </div>
 
           <div style={{ marginBottom: '24px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
-              <label style={{ fontSize: '13px', color: '#6b8c6b', fontWeight: 600 }}>Senha</label>
-              <Link href="/professor/esqueci-senha" style={{ fontSize: '12px', color: '#1e6b40', textDecoration: 'none', fontWeight: 600 }}>
+              <label style={{ fontSize: '13px', color: '#6b7280', fontWeight: 600 }}>Senha</label>
+              <Link href="/professor/esqueci-senha" style={{ fontSize: '12px', color: '#1d4f8f', textDecoration: 'none', fontWeight: 600 }}>
                 Esqueci minha senha
               </Link>
             </div>
@@ -78,9 +78,9 @@ export default function ProfessorLoginPage() {
                 value={password} onChange={e => setPassword(e.target.value)} required
                 placeholder="••••••••"
                 style={{
-                  width: '100%', padding: '10px 40px 10px 12px', border: '1.5px solid #d4e8d4',
+                  width: '100%', padding: '10px 40px 10px 12px', border: '1.5px solid #e5e7eb',
                   borderRadius: '8px', fontSize: '14px', outline: 'none', boxSizing: 'border-box',
-                  color: '#0d2e1e',
+                  color: '#111827',
                 }}
               />
               <button
@@ -89,7 +89,7 @@ export default function ProfessorLoginPage() {
                 style={{
                   position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)',
                   background: 'none', border: 'none', cursor: 'pointer', padding: '2px',
-                  color: '#9dbfa9', fontSize: '16px', lineHeight: 1,
+                  color: '#6b7280', fontSize: '16px', lineHeight: 1,
                 }}
                 aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
               >
@@ -100,8 +100,8 @@ export default function ProfessorLoginPage() {
 
           {error && (
             <div style={{
-              background: '#fee2e2', border: '1px solid #fecaca', borderRadius: '8px',
-              padding: '10px 12px', marginBottom: '16px', fontSize: '13px', color: '#b91c1c',
+              background: '#fef3f2', border: '1px solid #f5c2bd', borderRadius: '8px',
+              padding: '10px 12px', marginBottom: '16px', fontSize: '13px', color: '#b42318',
             }}>
               {error}
             </div>
@@ -110,7 +110,7 @@ export default function ProfessorLoginPage() {
           <button
             type="submit" disabled={loading}
             style={{
-              width: '100%', padding: '12px', background: loading ? '#9dbfa9' : '#1e6b40',
+              width: '100%', padding: '12px', background: loading ? '#9ca3af' : '#111827',
               color: 'white', border: 'none', borderRadius: '10px', fontSize: '15px',
               fontWeight: 700, cursor: loading ? 'not-allowed' : 'pointer', transition: 'background 0.15s',
             }}

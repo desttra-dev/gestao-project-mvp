@@ -50,11 +50,11 @@ export function AvisoActions({ aviso }: AvisoActionsProps) {
       {confirming && (
         <div style={{ position: 'fixed', inset: 0, zIndex: 100, background: 'rgba(0,0,0,0.4)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px' }}>
           <div style={{ background: 'white', borderRadius: '14px', padding: '28px 24px', maxWidth: '360px', width: '100%', textAlign: 'center' }}>
-            <p style={{ margin: '0 0 6px', fontSize: '16px', fontWeight: 700, color: '#0d2e1e' }}>Excluir aviso?</p>
-            <p style={{ margin: '0 0 20px', fontSize: '13px', color: '#6b8c6b' }}>"{aviso.title}"<br/>Esta ação não pode ser desfeita.</p>
+            <p style={{ margin: '0 0 6px', fontSize: '16px', fontWeight: 700, color: '#111827' }}>Excluir aviso?</p>
+            <p style={{ margin: '0 0 20px', fontSize: '13px', color: '#6b7280' }}>"{aviso.title}"<br/>Esta ação não pode ser desfeita.</p>
             <div style={{ display: 'flex', gap: '10px', justifyContent: 'center' }}>
               <Button variant="outline" onClick={() => setConfirming(false)}>Cancelar</Button>
-              <Button onClick={() => { setConfirming(false); handleDelete() }} style={{ background: '#dc2626', color: 'white' }}>
+              <Button onClick={() => { setConfirming(false); handleDelete() }} style={{ background: '#b42318', color: 'white' }}>
                 Excluir
               </Button>
             </div>

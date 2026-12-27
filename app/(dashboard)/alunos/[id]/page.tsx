@@ -23,7 +23,7 @@ export default async function EditarAlunoPage({ params }: { params: Promise<{ id
             Voltar
           </Button>
         </Link>
-        <h1 className="text-2xl font-bold text-slate-900">Editar Aluno</h1>
+        <h1 className="text-h1">Editar Aluno</h1>
       </div>
       <AlunoForm student={student} />
     </div>

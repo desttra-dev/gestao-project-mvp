@@ -52,12 +52,12 @@ function ResetForm() {
       {success ? (
         <div className="space-y-4 text-center">
           <p className="text-4xl">✅</p>
-          <p className="text-slate-700 font-semibold">Senha redefinida com sucesso!</p>
-          <p className="text-sm text-slate-500">Redirecionando para o painel...</p>
+          <p className="text-gray-700 font-semibold">Senha redefinida com sucesso!</p>
+          <p className="text-sm text-gray-500">Redirecionando para o painel...</p>
         </div>
       ) : !ready ? (
         <div className="space-y-4 text-center">
-          <p className="text-sm text-slate-500 leading-relaxed">
+          <p className="text-sm text-gray-500 leading-relaxed">
             Aguardando validação do link... Se nada acontecer em alguns segundos, o link pode ter expirado.
           </p>
           <Link href="/esqueci-senha">
@@ -75,7 +75,7 @@ function ResetForm() {
                 onChange={e => setPassword(e.target.value)} required className="pr-10"
               />
               <button type="button" onClick={() => setShowPw(v => !v)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
                 {showPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
             </div>
@@ -101,21 +101,21 @@ function ResetForm() {
 
 export default function RedefinirSenhaAdminPage() {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-50 p-4">
+    <div className="min-h-screen flex items-center justify-center bg-white p-4">
       <div className="w-full max-w-sm">
         <div className="flex flex-col items-center mb-8">
-          <div className="bg-slate-900 text-white p-3 rounded-xl mb-4">
+          <div className="bg-gray-900 text-white p-3 rounded-xl mb-4">
             <GraduationCap className="h-7 w-7" />
           </div>
-          <h1 className="text-2xl font-bold text-slate-900">Desttra Educação</h1>
-          <p className="text-sm text-slate-500 mt-1">Sistema de Gestão</p>
+          <h1 className="text-2xl font-bold text-gray-900">Desttra Educação</h1>
+          <p className="text-sm text-gray-500 mt-1">Sistema de Gestão</p>
         </div>
         <Card>
           <CardHeader>
             <CardTitle className="text-lg">Redefinir senha</CardTitle>
             <CardDescription>Escolha uma nova senha para sua conta</CardDescription>
           </CardHeader>
-          <Suspense fallback={<CardContent><p className="text-sm text-slate-400 text-center">Carregando...</p></CardContent>}>
+          <Suspense fallback={<CardContent><p className="text-sm text-gray-400 text-center">Carregando...</p></CardContent>}>
             <ResetForm />
           </Suspense>
         </Card>

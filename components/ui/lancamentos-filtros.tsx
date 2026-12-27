@@ -25,15 +25,15 @@ export function LancamentosFiltros() {
 
   return (
     <div className="flex items-center gap-1 flex-wrap">
-      <span className="text-label mr-2" style={{ color: '#4a5a4a' }}>Período:</span>
+      <span className="text-label mr-2" style={{ color: '#374151' }}>Período:</span>
       {periodos.map(p => (
         <button
           key={p.value}
           onClick={() => set(p.value)}
           className="px-3 py-1.5 rounded-md text-xs font-semibold transition-all"
           style={{
-            backgroundColor: atual === p.value ? '#1e6b40' : '#e8faf0',
-            color: atual === p.value ? '#ffffff' : '#1e6b40',
+            backgroundColor: atual === p.value ? '#111827' : '#eaf2fc',
+            color: atual === p.value ? '#ffffff' : '#1d4f8f',
           }}
         >
           {p.label}

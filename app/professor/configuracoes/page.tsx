@@ -26,7 +26,7 @@ export default async function ConfiguracoesPage() {
     <div>
       <ProfessorHeader professorName={professor.name} />
       <div style={{ maxWidth: '440px', margin: '28px auto', padding: '0 16px 48px' }}>
-        <p style={{ margin: '0 0 20px', fontSize: '11px', fontWeight: 700, color: '#9dbfa9', textTransform: 'uppercase', letterSpacing: '1px' }}>
+        <p style={{ margin: '0 0 20px', fontSize: '11px', fontWeight: 700, color: '#6b7280', textTransform: 'uppercase', letterSpacing: '1px' }}>
           Configurações
         </p>
         <SettingsForm
