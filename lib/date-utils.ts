@@ -6,15 +6,18 @@ export function toBRT(d: Date | string): Date {
 
 const TZ = 'America/Sao_Paulo'
 
-/** "terça-feira, 05/01/2027" no horário de Brasília, seja qual for o fuso do servidor. */
-export function diaBRT(iso: string): string {
+/** "terça-feira, 05/01/2027" no fuso pedido, seja qual for o fuso do servidor. */
+export function dataNoFuso(iso: string, tz: string): string {
   return new Date(iso).toLocaleDateString('pt-BR', {
-    timeZone: TZ, weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric',
+    timeZone: tz, weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric',
   })
 }
 
-/** "15:00" ou "15:00 – 16:00" no horário de Brasília. */
-export function horaBRT(inicio: string, fim?: string | null): string {
-  const h = (iso: string) => new Date(iso).toLocaleTimeString('pt-BR', { timeZone: TZ, hour: '2-digit', minute: '2-digit' })
+/** "15:00" ou "15:00 – 16:00" no fuso pedido. */
+export function horaNoFuso(inicio: string, fim: string | null | undefined, tz: string): string {
+  const h = (iso: string) => new Date(iso).toLocaleTimeString('pt-BR', { timeZone: tz, hour: '2-digit', minute: '2-digit' })
   return fim ? `${h(inicio)} – ${h(fim)}` : h(inicio)
 }
+
+export const diaBRT  = (iso: string) => dataNoFuso(iso, TZ)
+export const horaBRT = (inicio: string, fim?: string | null) => horaNoFuso(inicio, fim, TZ)

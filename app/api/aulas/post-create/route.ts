@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase/server'
 import { createServiceClient } from '@/lib/supabase/service'
 import { atualizarAgenda } from '@/lib/agenda'
 import { criarSala, enviarEmailsDaAula, type AulaHorario } from '@/lib/agendamento'
+import { fusoDoAluno, type AlunoComPais } from '@/lib/fuso'
 
 export async function POST(request: Request) {
   const { data: { user } } = await (await createClient()).auth.getUser()
@@ -30,7 +31,12 @@ export async function POST(request: Request) {
   const sala = await criarSala(db, { ...body, aulas: body.classes })
   // Depois da sala, para o evento já nascer com o link
   sala.avisos.push(...await atualizarAgenda(db, body.classes.map(c => c.id)))
-  await enviarEmailsDaAula({ ...body, motivo: 'agendada', aulas: body.classes, sala })
+  const { data: aula } = await db.from('classes')
+    .select('student:students(country, phone, responsible_phone)').eq('id', body.classes[0].id).maybeSingle()
+  await enviarEmailsDaAula({
+    ...body, motivo: 'agendada', aulas: body.classes, sala,
+    fusoFamilia: fusoDoAluno(aula?.student as unknown as AlunoComPais | null),
+  })
 
   return Response.json({ ok: true, joinUrl: sala.joinUrl, avisos: sala.avisos })
 }
