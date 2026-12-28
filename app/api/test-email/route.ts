@@ -1,3 +1,5 @@
+import { EMAIL_GESTAO } from '@/lib/email-layout'
+
 export async function GET() {
   const apiKey = process.env.RESEND_API_KEY
 
@@ -13,7 +15,7 @@ export async function GET() {
     },
     body: JSON.stringify({
       from: 'Desttra Educação <aulas@desttraeducacao.com>',
-      to: 'gestao@desttra.com',
+      to: EMAIL_GESTAO,
       subject: 'Teste de email — Desttra',
       html: '<p>Se você está lendo isso, o fetch direto está funcionando.</p>',
     }),

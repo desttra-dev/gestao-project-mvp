@@ -1,7 +1,7 @@
 // Modelo único dos e-mails, no mesmo visual do sistema (branco, texto escuro, azul).
 
 /** Recebe as cópias e os avisos internos. */
-export const EMAIL_GESTAO = 'gestao@desttra.com'
+export const EMAIL_GESTAO = 'aulas@desttraeducacao.com'
 /** Remetente e contato que professores, alunos e responsáveis veem. */
 export const EMAIL_AULAS = 'aulas@desttraeducacao.com'
 

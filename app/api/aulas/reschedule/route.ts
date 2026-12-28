@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
+import { atualizarAgenda } from '@/lib/agenda'
 
 export async function POST(request: Request) {
   const { aulaId, scheduledAt, endsAt } = await request.json() as {
@@ -15,5 +16,5 @@ export async function POST(request: Request) {
     .eq('id', aulaId)
 
   if (error) return Response.json({ error: error.message }, { status: 500 })
-  return Response.json({ ok: true })
+  return Response.json({ ok: true, avisos: await atualizarAgenda(supabase, [aulaId]) })
 }

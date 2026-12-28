@@ -12,6 +12,7 @@ import { ptBR } from 'date-fns/locale'
 import { ChevronLeft, ChevronRight, CalendarDays, CalendarRange, Clock, X, Pencil, CheckCircle, XCircle, Trash2, AlertTriangle, Video, Copy, List } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { toast } from 'sonner'
+import { mostrarAvisos } from '@/lib/avisos'
 import { linkDaAula } from '@/lib/aula-link'
 
 // ─── Constants ────────────────────────────────────────────────────────────────
@@ -144,13 +145,15 @@ function EventPopup({
 
   const cancelar = async () => {
     setLoading(true)
-    await fetch('/api/aulas/cancel', {
+    const res = await fetch('/api/aulas/cancel', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ aulaId: event.id }),
     })
     setLoading(false)
+    if (!res.ok) { toast.error('Erro ao cancelar aula'); return }
     toast.success('Aula cancelada.')
+    await mostrarAvisos(res)
     onClose()
     onUpdated()
   }
@@ -170,6 +173,7 @@ function EventPopup({
     setLoading(false)
     if (!res.ok) { toast.error('Erro ao excluir'); return }
     toast.success(scope === 'single' ? 'Aula excluída.' : 'Aulas excluídas.')
+    await mostrarAvisos(res)
     onClose()
     onUpdated()
   }

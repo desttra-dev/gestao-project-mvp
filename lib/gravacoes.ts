@@ -1,5 +1,5 @@
 import { createServiceClient } from '@/lib/supabase/service'
-import { deleteFileForever, getFileSize, getStorage, listFinishedRecordings, shareByLink, shareWithPerson } from '@/lib/google-meet'
+import { deleteFileForever, getFileSize, getStorage, listFinishedRecordings, shareByLink } from '@/lib/google-meet'
 import { sendEmail } from '@/lib/email'
 import { EMAIL_GESTAO, emailButton, emailDetails, emailLayout, emailNotice, esc } from '@/lib/email-layout'
 import { diaBRT, horaBRT } from '@/lib/date-utils'
@@ -141,8 +141,8 @@ async function enviarAula(db: Db, partes: Gravacao[]) {
 
   for (const p of partes) {
     if (p.shared_at) continue
+    // Sem família para receber, o vídeo fica só com a dona dele, a conta aulas@
     if (para) await shareByLink(p.drive_file_id)
-    else await shareWithPerson(p.drive_file_id, EMAIL_GESTAO)
     const size = await getFileSize(p.drive_file_id).catch(() => null)
     await db.from('class_recordings').update({ shared_at: new Date().toISOString(), size_bytes: size }).eq('id', p.id)
   }

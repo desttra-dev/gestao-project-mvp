@@ -1,10 +1,11 @@
 // Google Meet + Drive da conta que organiza as aulas (aulas@...).
-// Usa autorização própria, separada da agenda (lib/google-calendar.ts).
+// A agenda (lib/agenda.ts) usa a mesma autorização.
 //
 // Permissões (escopos) que a autorização precisa ter:
 //   https://www.googleapis.com/auth/meetings.space.created   criar sala, coorganizador, ler gravações
 //   https://www.googleapis.com/auth/meetings.space.settings  ligar a gravação automática
 //   https://www.googleapis.com/auth/drive                    liberar o link, medir espaço e apagar
+//   https://www.googleapis.com/auth/calendar.events          marcar as aulas na agenda
 
 const MEET  = 'https://meet.googleapis.com/v2'
 const DRIVE = 'https://www.googleapis.com/drive/v3'
@@ -53,7 +54,7 @@ async function getAccessToken(): Promise<string> {
   return data.access_token
 }
 
-async function google<T>(url: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
+export async function google<T>(url: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
   const token = await getAccessToken()
   const res = await fetch(url, {
     method: init.method ?? 'GET',
@@ -162,13 +163,6 @@ export async function shareByLink(fileId: string): Promise<void> {
   await google(`${DRIVE}/files/${encodeURIComponent(fileId)}/permissions`, {
     method: 'POST',
     body: { type: 'anyone', role: 'reader', allowFileDiscovery: false },
-  })
-}
-
-export async function shareWithPerson(fileId: string, email: string): Promise<void> {
-  await google(`${DRIVE}/files/${encodeURIComponent(fileId)}/permissions?sendNotificationEmail=false`, {
-    method: 'POST',
-    body: { type: 'user', role: 'reader', emailAddress: email },
   })
 }
 

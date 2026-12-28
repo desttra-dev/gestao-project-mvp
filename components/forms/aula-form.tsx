@@ -9,7 +9,7 @@ import { Label } from '@/components/ui/label'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { toast } from 'sonner'
 import type { Student, Professor, Class } from '@/lib/types'
-import { createAulaGoogleEvent } from '@/app/actions/aulas'
+import { mostrarAvisos } from '@/lib/avisos'
 import { addDays, addWeeks, format } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
 import { CalendarDays, Calendar, Search, Video, X } from 'lucide-react'
@@ -339,6 +339,8 @@ export function AulaForm({ students, professors, aula }: AulaFormProps) {
       notes:         form.notes || null,
     }
 
+    const alteradas = [aula!.id]
+
     if (scope === 'single') {
       const { error } = await supabase.from('classes')
         .update({ ...base, scheduled_at: startDt.toISOString(), ends_at: endsAt })
@@ -367,6 +369,7 @@ export function AulaForm({ students, professors, aula }: AulaFormProps) {
         })
         const { error: e3 } = await supabase.from('classes').upsert(updates, { onConflict: 'id' })
         if (e3) { setLoading(false); toast.error('Erro: ' + e3.message); return }
+        alteradas.push(...following.map(c => c.id))
       }
 
       setLoading(false)
@@ -379,6 +382,13 @@ export function AulaForm({ students, professors, aula }: AulaFormProps) {
       const r = await pedirMeet(aula.id, true)
       r.avisos.forEach(a => toast.warning(a, { duration: 12_000 }))
     }
+
+    // Segue em segundo plano, mesmo trocando de tela
+    fetch('/api/aulas/agenda', {
+      method: 'POST', keepalive: true,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ aulaIds: alteradas }),
+    }).then(mostrarAvisos).catch(() => toast.warning('A aula foi salva, mas a agenda do Google pode não ter mudado.'))
 
     router.push('/aulas')
     router.refresh()
@@ -435,10 +445,6 @@ export function AulaForm({ students, professors, aula }: AulaFormProps) {
     const professorName = prof?.name    ?? 'Prof'
 
     toast.success(dates.length > 1 ? `${dates.length} aulas registradas!` : 'Aula registrada!')
-
-    dates.forEach(d => {
-      createAulaGoogleEvent({ studentName, professorName, scheduledAt: d.toISOString(), level: form.level, notes: form.notes }).catch(() => {})
-    })
 
     if (inserted?.length) {
       let durationMinutes = 60
