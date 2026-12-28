@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase/server'
 import { meetConfigured } from '@/lib/google-meet'
 import { atualizarAgenda } from '@/lib/agenda'
 import { criarSalaMeet, enviarEmailsDaAula, incluirCoorganizador } from '@/lib/agendamento'
+import { fusoDoAluno } from '@/lib/fuso'
 
 /**
  * Aula sem sala do Meet: cria a sala (para ela e as próximas da série) e avisa por e-mail.
@@ -19,7 +20,7 @@ export async function POST(request: Request) {
   if (!aulaId) return Response.json({ error: 'aulaId obrigatório' }, { status: 400 })
 
   const { data: aula } = await supabase.from('classes')
-    .select('*, student:students(name, email, responsible_email), professor:professors(name, email)')
+    .select('*, student:students(name, email, responsible_email, country, phone, responsible_phone), professor:professors(name, email)')
     .eq('id', aulaId).single()
   if (!aula) return Response.json({ error: 'Aula não encontrada' }, { status: 404 })
 
@@ -54,6 +55,7 @@ export async function POST(request: Request) {
     studentName: aula.student?.name ?? 'Aluno', studentEmail: aula.student?.email,
     responsibleEmail: aula.student?.responsible_email,
     subject: aula.subject, level: aula.level, notes: aula.notes,
+    fusoFamilia: fusoDoAluno(aula.student),
   })
   return Response.json({ ok: true, joinUrl: sala.joinUrl, total: aulas.length, avisos: sala.avisos })
 }

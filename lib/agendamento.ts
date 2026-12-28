@@ -3,7 +3,8 @@ import { createMeetSpace, addCoHost, meetConfigured } from '@/lib/google-meet'
 import { createZoomMeeting } from '@/lib/zoom'
 import { sendEmail } from '@/lib/email'
 import { EMAIL_GESTAO, emailButton, emailDetails, emailLayout, emailNotice, esc } from '@/lib/email-layout'
-import { diaBRT, horaBRT } from '@/lib/date-utils'
+import { dataNoFuso, horaNoFuso } from '@/lib/date-utils'
+import { BRASILIA, horaEmOutroFuso, type Fuso } from '@/lib/fuso'
 import { levelLabels, subjectLabels } from '@/lib/labels'
 
 export interface AulaHorario { id: string; scheduledAt: string; endsAt: string | null }
@@ -81,25 +82,30 @@ export async function enviarEmailsDaAula(o: {
   professorName: string; professorEmail?: string | null
   studentName: string; studentEmail?: string | null; responsibleEmail?: string | null
   subject?: string | null; level: string; notes?: string | null
+  /** Fuso da família: ela lê no horário dela; professor e gestão, no de Brasília. */
+  fusoFamilia: Fuso
 }) {
   const n = o.aulas.length
   const serie = n > 1
   const novoLink = o.motivo === 'novo-link'
 
-  const linhas = o.aulas.map(a => `
+  const foraDoBrasil = o.fusoFamilia.tz !== BRASILIA.tz
+  const linhas = (fuso: Fuso) => o.aulas.map(a => `
     <tr>
-      <td style="padding:9px 0;border-bottom:1px solid #f0f1f3;color:#111827;font-size:14px;">${esc(diaBRT(a.scheduledAt))}</td>
-      <td style="padding:9px 0;border-bottom:1px solid #f0f1f3;color:#111827;font-size:14px;font-weight:600;text-align:right;white-space:nowrap;">${esc(horaBRT(a.scheduledAt, a.endsAt))}</td>
+      <td style="padding:9px 0;border-bottom:1px solid #f0f1f3;color:#111827;font-size:14px;">${esc(dataNoFuso(a.scheduledAt, fuso.tz))}</td>
+      <td style="padding:9px 0;border-bottom:1px solid #f0f1f3;color:#111827;font-size:14px;font-weight:600;text-align:right;white-space:nowrap;">${esc(horaNoFuso(a.scheduledAt, a.endsAt, fuso.tz))}${foraDoBrasil ? `
+        <div style="color:#6b7280;font-size:12px;font-weight:400;">${esc(horaEmOutroFuso(a.scheduledAt, a.endsAt, fuso === BRASILIA ? o.fusoFamilia : BRASILIA, fuso))}</div>` : ''}</td>
     </tr>`).join('')
 
-  const corpo = (intro: string, extra = '') => `
+  const corpo = (fuso: Fuso, intro: string, extra = '') => `
     <p style="margin:0 0 20px;">${intro}</p>
     ${emailDetails([
       ['Aluno', o.studentName], ['Professor', o.professorName],
       ['Matéria', o.subject ? (subjectLabels[o.subject] ?? o.subject) : null],
       ['Nível', levelLabels[o.level] ?? o.level], ['Observação', o.notes],
     ])}
-    <table width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 24px;">${linhas}</table>
+    <p style="margin:0 0 4px;color:#6b7280;font-size:13px;">Pelo <strong style="color:#111827;">${esc(fuso.nome)}</strong></p>
+    <table width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 24px;">${linhas(fuso)}</table>
     ${o.sala.joinUrl ? emailButton(`Entrar no ${o.sala.plataforma}`, o.sala.joinUrl,
       serie ? 'O link é o mesmo para todas estas aulas.' : undefined) : ''}
     ${extra}`
@@ -114,7 +120,7 @@ export async function enviarEmailsDaAula(o: {
       html: emailLayout({
         title: novoLink ? 'O link da aula mudou' : serie ? `${n} aulas agendadas` : 'Nova aula agendada',
         greeting: `Olá, ${esc(o.professorName)}`,
-        bodyHtml: corpo(
+        bodyHtml: corpo(BRASILIA,
           novoLink ? `As aulas com ${esc(o.studentName)} passam a usar este link. O link antigo não vale mais.`
             : `${serie ? 'As aulas' : 'A aula'} com ${esc(o.studentName)} já ${serie ? 'estão' : 'está'} na sua agenda.`,
           o.sala.plataforma === 'Meet' && o.sala.joinUrl
@@ -133,7 +139,7 @@ export async function enviarEmailsDaAula(o: {
       html: emailLayout({
         title: novoLink ? 'O link da aula mudou' : serie ? `${n} aulas agendadas` : 'Aula agendada',
         greeting: o.studentEmail ? `Olá, ${esc(o.studentName)}` : `Olá, responsável de ${esc(o.studentName)}`,
-        bodyHtml: corpo(novoLink
+        bodyHtml: corpo(o.fusoFamilia, novoLink
           ? `As aulas com ${esc(o.professorName)} passam a usar este link. O link antigo não vale mais.`
           : `${serie ? 'As aulas foram agendadas' : 'A aula foi agendada'} com ${esc(o.professorName)}.`),
       }),
@@ -146,7 +152,7 @@ export async function enviarEmailsDaAula(o: {
     html: emailLayout({
       title: novoLink ? 'Link trocado' : serie ? `Série de ${n} aulas` : 'Nova aula',
       greeting: 'Gestão Desttra',
-      bodyHtml: corpo(`${esc(o.studentName)} com ${esc(o.professorName)}.`,
+      bodyHtml: corpo(BRASILIA, `${esc(o.studentName)} com ${esc(o.professorName)}.`,
         o.sala.avisos.map(a => emailNotice(esc(a))).join('')),
     }),
   }))

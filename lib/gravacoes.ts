@@ -2,7 +2,8 @@ import { createServiceClient } from '@/lib/supabase/service'
 import { deleteFileForever, getFileSize, getStorage, listFinishedRecordings, shareByLink } from '@/lib/google-meet'
 import { sendEmail } from '@/lib/email'
 import { EMAIL_GESTAO, emailButton, emailDetails, emailLayout, emailNotice, esc } from '@/lib/email-layout'
-import { diaBRT, horaBRT } from '@/lib/date-utils'
+import { dataNoFuso, diaBRT, horaBRT, horaNoFuso } from '@/lib/date-utils'
+import { BRASILIA, fusoDoAluno, type AlunoComPais, type Fuso } from '@/lib/fuso'
 import { subjectLabels } from '@/lib/labels'
 
 export const DIAS_NO_AR = 15
@@ -41,7 +42,7 @@ interface Gravacao {
 }
 interface Aula {
   id: string; scheduled_at: string; ends_at: string | null; subject: string | null
-  student: { name: string; email: string | null; responsible_name: string | null; responsible_email: string | null } | null
+  student: (AlunoComPais & { name: string; email: string | null; responsible_name: string | null; responsible_email: string | null }) | null
   professor: { name: string } | null
 }
 
@@ -131,7 +132,7 @@ async function enviarAula(db: Db, partes: Gravacao[]) {
   let aula: Aula | null = null
   if (partes[0].class_id) {
     const { data, error } = await db.from('classes')
-      .select('id, scheduled_at, ends_at, subject, student:students(name, email, responsible_name, responsible_email), professor:professors(name)')
+      .select('id, scheduled_at, ends_at, subject, student:students(name, email, responsible_name, responsible_email, country, phone, responsible_phone), professor:professors(name)')
       .eq('id', partes[0].class_id).maybeSingle()
     if (error) throw new Error(error.message)
     aula = data as unknown as Aula | null
@@ -148,23 +149,24 @@ async function enviarAula(db: Db, partes: Gravacao[]) {
   }
 
   const quando   = aula?.scheduled_at ?? partes[0].started_at
-  const detalhes = emailDetails([
+  const detalhes = (fuso: Fuso) => emailDetails([
     ['Aluno', aluno?.name], ['Professor', aula?.professor?.name],
     ['Matéria', aula?.subject ? (subjectLabels[aula.subject] ?? aula.subject) : null],
-    ['Data', diaBRT(quando)], ['Horário', horaBRT(quando, aula?.ends_at)],
+    ['Data', dataNoFuso(quando, fuso.tz)], ['Horário', `${horaNoFuso(quando, aula?.ends_at, fuso.tz)} (${fuso.nome})`],
   ])
   const botoes = partes.map((p, i) =>
     emailButton(partes.length > 1 ? `Assistir parte ${i + 1}` : 'Assistir à gravação', p.view_url)).join('')
 
   if (para) {
+    const fuso = fusoDoAluno(aluno)
     const nome = aluno?.responsible_email ? (aluno.responsible_name ?? aluno.name) : aluno?.name
     const ok = await sendEmail({
       to: para,
-      subject: `Gravação da aula de ${diaBRT(quando)}`,
+      subject: `Gravação da aula de ${dataNoFuso(quando, fuso.tz)}`,
       html: emailLayout({
         title: 'A gravação da aula está pronta',
         greeting: `Olá, ${esc(nome)}`,
-        bodyHtml: `${detalhes}${botoes}${emailNotice(
+        bodyHtml: `${detalhes(fuso)}${botoes}${emailNotice(
           `O vídeo fica disponível por <strong>${DIAS_NO_AR} dias</strong>. Para guardar, abra o link e baixe antes disso.`)}`,
       }),
     })
@@ -177,7 +179,7 @@ async function enviarAula(db: Db, partes: Gravacao[]) {
     html: emailLayout({
       title: para ? 'Gravação enviada à família' : 'Gravação sem destinatário',
       greeting: 'Gestão Desttra',
-      bodyHtml: `${detalhes}${botoes}${para ? '' : emailNotice(aula
+      bodyHtml: `${detalhes(BRASILIA)}${botoes}${para ? '' : emailNotice(aula
         ? 'O aluno está sem e-mail no cadastro. Este vídeo não foi enviado e não será apagado sozinho.'
         : 'Não há aula marcada perto deste horário. Este vídeo não foi enviado e não será apagado sozinho.')}`,
     }),

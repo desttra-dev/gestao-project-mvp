@@ -14,6 +14,7 @@ import { addDays, addWeeks, format } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
 import { CalendarDays, Calendar, Search, Video, X } from 'lucide-react'
 import { linkDaAula } from '@/lib/aula-link'
+import { BRASILIA, fusoDoAluno, horaEmOutroFuso } from '@/lib/fuso'
 
 // ─── Data ─────────────────────────────────────────────────────────────────────
 
@@ -319,6 +320,16 @@ export function AulaForm({ students, professors, aula }: AulaFormProps) {
     return buildDates(form.scheduled_at, form.repeat, form.repeat_until)
   }, [isEditing, form.scheduled_at, form.repeat, form.repeat_until])
 
+  // Aluno fora do Brasil: mostra na hora o horário que a família vai ler no e-mail
+  const aluno = students.find(s => s.id === form.student_id)
+  const fuso  = fusoDoAluno(aluno)
+  const avisoFuso = !aluno || !dateValue || !timeValue ? null
+    : fuso.tz !== BRASILIA.tz
+      ? `Para a família: ${horaEmOutroFuso(new Date(form.scheduled_at).toISOString(), computeEndsAt(form.scheduled_at, form.ends_at_time), fuso, BRASILIA)}.`
+      : form.level === 'internacional'
+        ? 'Não há um fuso de fora do Brasil para este aluno. A família vai ler o horário de Brasília. Confira o país no cadastro.'
+        : null
+
   // ── Save logic ─────────────────────────────────────────────────────────────
 
   async function doSave(scope: EditScope) {
@@ -610,6 +621,7 @@ export function AulaForm({ students, professors, aula }: AulaFormProps) {
                   ))}
                 </select>
               </div>
+              {avisoFuso && <p className="text-sm" style={{ color: '#1d4f8f' }}>{avisoFuso}</p>}
             </div>
 
             {/* Duração */}
