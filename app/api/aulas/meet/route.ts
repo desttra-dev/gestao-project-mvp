@@ -2,6 +2,7 @@ export const dynamic = 'force-dynamic'
 
 import { createClient } from '@/lib/supabase/server'
 import { meetConfigured } from '@/lib/google-meet'
+import { atualizarAgenda } from '@/lib/agenda'
 import { criarSalaMeet, enviarEmailsDaAula, incluirCoorganizador } from '@/lib/agendamento'
 
 /**
@@ -45,6 +46,7 @@ export async function POST(request: Request) {
 
   const sala = await criarSalaMeet(supabase, aulas.map(a => a.id), aula.professor?.email)
   if (!sala.joinUrl) return Response.json({ error: sala.avisos[0] }, { status: 502 })
+  sala.avisos.push(...await atualizarAgenda(supabase, aulas.map(a => a.id)))
 
   await enviarEmailsDaAula({
     motivo: 'novo-link', aulas, sala,

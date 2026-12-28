@@ -2,6 +2,7 @@ export const dynamic = 'force-dynamic'
 
 import { createServiceClient } from '@/lib/supabase/service'
 import { sendEmail } from '@/lib/email'
+import { EMAIL_GESTAO } from '@/lib/email-layout'
 import { toBRT } from '@/lib/date-utils'
 import { format } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
@@ -223,7 +224,7 @@ export async function POST(request: Request) {
   }
 
   emailJobs.push(sendEmail({
-    to: 'gestao@desttra.com',
+    to: EMAIL_GESTAO,
     subject: `[Gravação] ${student?.name ?? 'Aluno'} — ${dateStr}`,
     html: recordingHtml(
       `Gestão Desttra`,

@@ -12,6 +12,7 @@ export const dynamic = 'force-dynamic'
 
 import { createServiceClient } from '@/lib/supabase/service'
 import { sendEmail } from '@/lib/email'
+import { EMAIL_GESTAO } from '@/lib/email-layout'
 import { testZoomCredentials } from '@/lib/zoom'
 import { toBRT } from '@/lib/date-utils'
 import { format } from 'date-fns'
@@ -255,7 +256,7 @@ export async function GET(request: Request) {
   }
 
   jobs.push(sendEmail({
-    to: 'gestao@desttra.com',
+    to: EMAIL_GESTAO,
     subject: `[TESTE Gravação] ${student?.name ?? 'Aluno'} — ${dateStr}`,
     html: html('Gestão Desttra', `Teste do sistema. Aula: ${aula.id}`),
   }))
@@ -263,7 +264,7 @@ export async function GET(request: Request) {
   const settled = await Promise.allSettled(jobs)
 
   result.emails_enviados = settled.map((r, i) => ({
-    destinatario: i === 0 && recipientEmail ? recipientEmail : 'gestao@desttra.com',
+    destinatario: i === 0 && recipientEmail ? recipientEmail : EMAIL_GESTAO,
     status: r.status,
     error: r.status === 'rejected' ? String(r.reason) : undefined,
   }))

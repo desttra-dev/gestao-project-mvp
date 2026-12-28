@@ -93,6 +93,7 @@ export interface Class {
   meet_space_name?: string | null
   meet_join_url?: string | null
   zoom_join_url?: string | null
+  google_event_id?: string | null
   created_at: string
   student?: Student
   professor?: Professor

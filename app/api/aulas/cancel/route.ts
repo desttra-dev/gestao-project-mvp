@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
+import { atualizarAgenda } from '@/lib/agenda'
 import { sendEmail } from '@/lib/email'
 import { emailDetails, emailLayout, esc } from '@/lib/email-layout'
 import { diaBRT, horaBRT } from '@/lib/date-utils'
@@ -17,7 +18,9 @@ export async function POST(request: Request) {
 
   if (error || !aula) return Response.json({ error: 'Aula não encontrada' }, { status: 404 })
 
-  await supabase.from('classes').update({ status: 'cancelada' }).eq('id', aulaId)
+  const { error: erroAoCancelar } = await supabase.from('classes').update({ status: 'cancelada' }).eq('id', aulaId)
+  if (erroAoCancelar) return Response.json({ error: erroAoCancelar.message }, { status: 500 })
+  const avisos = await atualizarAgenda(supabase, [aulaId])
 
   const professor = aula.professor as { name: string; email: string | null } | null
   if (professor?.email) {
@@ -36,5 +39,5 @@ export async function POST(request: Request) {
     }).catch(() => {})
   }
 
-  return Response.json({ ok: true })
+  return Response.json({ ok: true, avisos })
 }

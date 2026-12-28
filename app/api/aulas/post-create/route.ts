@@ -2,6 +2,7 @@ export const dynamic = 'force-dynamic'
 
 import { createClient } from '@/lib/supabase/server'
 import { createServiceClient } from '@/lib/supabase/service'
+import { atualizarAgenda } from '@/lib/agenda'
 import { criarSala, enviarEmailsDaAula, type AulaHorario } from '@/lib/agendamento'
 
 export async function POST(request: Request) {
@@ -25,7 +26,10 @@ export async function POST(request: Request) {
   }
   if (!body.classes?.length) return Response.json({ error: 'dados insuficientes' }, { status: 400 })
 
-  const sala = await criarSala(createServiceClient(), { ...body, aulas: body.classes })
+  const db   = createServiceClient()
+  const sala = await criarSala(db, { ...body, aulas: body.classes })
+  // Depois da sala, para o evento já nascer com o link
+  sala.avisos.push(...await atualizarAgenda(db, body.classes.map(c => c.id)))
   await enviarEmailsDaAula({ ...body, motivo: 'agendada', aulas: body.classes, sala })
 
   return Response.json({ ok: true, joinUrl: sala.joinUrl, avisos: sala.avisos })
