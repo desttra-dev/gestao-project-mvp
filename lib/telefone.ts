@@ -28,3 +28,7 @@ export const mesmoTelefone = (daConversa: string, doCadastro: string | null, pai
 
 /** Filtro do banco: os 8 últimos dígitos na ordem, com qualquer pontuação no meio. */
 export const padraoTelefone = (digitos: string) => `*${digitos.slice(-8).split('').join('*')}*`
+
+/** 5511999998888 vira "+55 11 99999-8888"; número de fora fica "+351912345678". */
+export const telefoneLegivel = (digitos: string) =>
+  digitos.replace(/^55(\d{2})(\d{4,5})(\d{4})$/, '55 $1 $2-$3').replace(/^/, '+')
