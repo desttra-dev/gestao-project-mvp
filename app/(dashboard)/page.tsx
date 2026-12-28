@@ -9,6 +9,8 @@ import { horaBRT, toBRT } from '@/lib/date-utils'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { TodayClassRow } from '@/components/today-class-row'
+import { ComAtendimento, NumerosDoDia, Pendencias, SemResposta, type Pendencia } from '@/components/inicio/atendimento'
+import { crmLigado } from '@/lib/crm'
 
 export default async function DashboardPage() {
   const supabase = await createClient()
@@ -40,6 +42,8 @@ export default async function DashboardPage() {
     { count: totalStudents },
     { count: totalProfessors },
     { data: followUpStudents },
+    { count: semConfirmar },
+    { data: semLink },
   ] = await Promise.all([
     supabase.from('classes')
       .select('*, student:students(name), professor:professors(name)')
@@ -54,6 +58,13 @@ export default async function DashboardPage() {
     supabase.from('professors').select('*', { count: 'exact', head: true }).eq('active', true),
     supabase.from('students').select('id, name, follow_up, follow_up_notes')
       .neq('follow_up', 'none').eq('status', 'ativo'),
+    // 60 dias é o que a Agenda mostra para trás
+    supabase.from('classes').select('*', { count: 'exact', head: true }).eq('status', 'agendada')
+      .gte('scheduled_at', addDays(nowUTC, -60).toISOString()).lt('ends_at', nowUTC.toISOString()),
+    supabase.from('classes').select('id, scheduled_at, student:students(name)').eq('status', 'agendada')
+      .is('meet_join_url', null).is('zoom_join_url', null)
+      .gte('scheduled_at', nowUTC.toISOString()).lt('scheduled_at', addDays(nowUTC, 7).toISOString())
+      .order('scheduled_at'),
   ])
 
   const hojeAtivas = (todayClasses ?? []).filter(c => c.status !== 'cancelada')
@@ -90,9 +101,22 @@ export default async function DashboardPage() {
     .toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').slice(0, 3)
   const thisMonthStudents = (followUpStudents ?? []).filter(s => s.follow_up === curMonthShort)
 
-  const contatos = [
-    ...nextWeekStudents.map(s => ({ ...s, quando: 'Semana que vem' })),
-    ...thisMonthStudents.map(s => ({ ...s, quando: 'Este mês' })),
+  const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`
+  const pendencias: Pendencia[] = [
+    ...(semLink && semLink.length > 3 ? [{
+      id: 'sem-link', href: '/aulas', titulo: `${semLink.length} aulas sem link nos próximos 7 dias`, nota: 'Abra cada uma na Agenda para criar o link',
+    }] : semLink ?? []).map(c => 'titulo' in c ? c : ({
+      id: c.id, href: `/aulas/${c.id}`, titulo: `Aula sem link: ${(c.student as unknown as { name: string } | null)?.name ?? 'Aluno'}`,
+      nota: `${format(toBRT(c.scheduled_at), 'dd/MM')} às ${horaBRT(c.scheduled_at)}`,
+    })),
+    ...(semConfirmar ? [{
+      id: 'confirmar', href: '/aulas', titulo: plural(semConfirmar, 'aula passada sem confirmar', 'aulas passadas sem confirmar'),
+      nota: 'Marque como realizada ou cancelada na Agenda',
+    }] : []),
+    ...[...nextWeekStudents, ...thisMonthStudents].map(s => ({
+      id: s.id, href: `/alunos/${s.id}`, titulo: `Falar com ${s.name}`,
+      nota: [s.follow_up === 'next_week' ? 'Semana que vem' : 'Este mês', s.follow_up_notes].filter(Boolean).join(' · '),
+    })),
   ]
 
   return (
@@ -105,7 +129,17 @@ export default async function DashboardPage() {
         <Link href="/aulas/nova"><Button><Plus />Nova aula</Button></Link>
       </div>
 
-      <section className="cartao">
+      <ComAtendimento ligado={crmLigado()}>
+        <div className="space-y-5">
+          <NumerosDoDia aulas={hojeAtivas.length} pendencias={pendencias.length} />
+          <div className="grid items-start gap-4 lg:grid-cols-2">
+            <SemResposta />
+            <Pendencias itens={pendencias} />
+          </div>
+        </div>
+      </ComAtendimento>
+
+      <section id="aulas" className="cartao scroll-mt-4">
         <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
           <h2 className="text-h2">
             {hojeAtivas.length === 0 ? 'Nenhuma aula hoje' : `${hojeAtivas.length} aula${hojeAtivas.length > 1 ? 's' : ''} hoje`}
@@ -151,20 +185,6 @@ export default async function DashboardPage() {
               <p className="text-label">Professores</p><p className="numero">{totalProfessors ?? 0}</p>
             </Link>
           </div>
-          {contatos.length > 0 && (
-            <section className="cartao">
-              <h2 className="text-h2 mb-2">Contatos pendentes</h2>
-              {contatos.map(s => (
-                <Link key={s.id} href={`/alunos/${s.id}`} className="-mx-2 block rounded-lg px-2 py-2 hover:bg-gray-50">
-                  <span className="flex justify-between gap-2 text-sm">
-                    <b className="font-medium" style={{ color: 'var(--tinta)' }}>{s.name}</b>
-                    <span className="text-label">{s.quando}</span>
-                  </span>
-                  {s.follow_up_notes && <span className="text-label block">{s.follow_up_notes}</span>}
-                </Link>
-              ))}
-            </section>
-          )}
         </div>
       </div>
     </div>
