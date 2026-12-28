@@ -25,7 +25,18 @@ const followUpOptions = [
   { value: 'nov', label: 'Novembro' }, { value: 'dez', label: 'Dezembro' },
 ]
 
-export function AlunoForm({ student }: { student?: Student }) {
+/** Dados da conversa do WhatsApp de onde o cadastro foi aberto. */
+export type Conversa = {
+  id: number; nome: string; telefone: string; pais: string
+  deQuem: 'responsavel' | 'aluno'
+  vendaAberta: string | null // etapa atual, quando a venda ainda não está fechada
+}
+
+const camposDaConversa = (c: Conversa, deQuem: Conversa['deQuem']) => deQuem === 'aluno'
+  ? { name: c.nome, phone: c.telefone }
+  : { responsible_name: c.nome, responsible_phone: c.telefone }
+
+export function AlunoForm({ student, conversa }: { student?: Student; conversa?: Conversa }) {
   const router = useRouter()
   const supabase = createClient()
   const [loading, setLoading] = useState(false)
@@ -35,7 +46,7 @@ export function AlunoForm({ student }: { student?: Student }) {
     name:               student?.name ?? '',
     email:              student?.email ?? '',
     phone:              student?.phone ?? '',
-    country:            student?.country ?? 'BR',
+    country:            student?.country ?? conversa?.pais ?? 'BR',
     status:             student?.status ?? 'ativo',
     notes:              student?.notes ?? '',
     cep:                student?.cep ?? '',
@@ -46,10 +57,25 @@ export function AlunoForm({ student }: { student?: Student }) {
     responsible_cpf:    student?.responsible_cpf ?? '',
     follow_up:          student?.follow_up ?? 'none',
     follow_up_notes:    student?.follow_up_notes ?? '',
+    ...(conversa && camposDaConversa(conversa, conversa.deQuem)),
   })
+  const [deQuem, setDeQuem] = useState(conversa?.deQuem)
+  const [fecharVenda, setFecharVenda] = useState(Boolean(conversa?.vendaAberta))
   const [cepLoading, setCepLoading] = useState(false)
 
   const selectedCountry = countryByCode[form.country]
+
+  // Passa nome e telefone da conversa para o outro lado, sem apagar o que foi digitado à mão
+  const trocarDeQuem = (novo: Conversa['deQuem']) => {
+    if (!conversa || novo === deQuem) return
+    setDeQuem(novo)
+    setForm(f => {
+      const r: Record<string, string> = { ...f }
+      for (const [campo, valor] of Object.entries(camposDaConversa(conversa, deQuem!))) if (r[campo] === valor) r[campo] = ''
+      for (const [campo, valor] of Object.entries(camposDaConversa(conversa, novo))) if (!r[campo]) r[campo] = valor
+      return r as typeof f
+    })
+  }
 
   const handlePhoneChange = (phone: string) => {
     setForm(f => ({ ...f, phone }))
@@ -115,8 +141,21 @@ export function AlunoForm({ student }: { student?: Student }) {
       ({ error } = await supabase.from('students').insert(payload))
     }
 
+    if (error) { setLoading(false); toast.error('Erro ao salvar aluno: ' + error.message); return }
+
+    if (conversa) {
+      let fechou = true
+      if (fecharVenda) {
+        fechou = await fetch(`/api/inbox/conversations/${conversa.id}/fechar`, { method: 'POST' }).then(r => r.ok, () => false)
+      }
+      if (fechou) toast.success('Aluno cadastrado!')
+      else toast.warning('Aluno cadastrado, mas a venda não foi marcada como fechada. Mude a etapa em Vendas.')
+      // Conversas é tela do CRM: precisa de carregamento completo. A pausa deixa ler o aviso.
+      setTimeout(() => window.location.assign(`/conversas?c=${conversa.id}`), fechou ? 800 : 4000)
+      return
+    }
+
     setLoading(false)
-    if (error) { toast.error('Erro ao salvar aluno: ' + error.message); return }
     toast.success(student ? 'Aluno atualizado!' : 'Aluno cadastrado!')
     router.push('/alunos')
     router.refresh()
@@ -129,6 +168,27 @@ export function AlunoForm({ student }: { student?: Student }) {
           <CardTitle className="text-h2">{student ? 'Editar Aluno' : 'Novo Aluno'}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-6">
+
+          {conversa && (
+            <fieldset className="rounded-lg border border-gray-200 bg-gray-50 p-4 space-y-3">
+              <legend className="sr-only">Dados da conversa</legend>
+              <p className="text-sm text-gray-700">O WhatsApp desta conversa{conversa.telefone && ` (${conversa.telefone})`} é de quem?</p>
+              <div className="flex flex-wrap gap-x-6 gap-y-2">
+                {([['responsavel', 'Do responsável'], ['aluno', 'Do próprio aluno']] as const).map(([valor, nome]) => (
+                  <label key={valor} className="flex items-center gap-2 text-sm text-gray-900">
+                    <input type="radio" name="deQuem" checked={deQuem === valor} onChange={() => trocarDeQuem(valor)} />
+                    {nome}
+                  </label>
+                ))}
+              </div>
+              {conversa.vendaAberta && (
+                <label className="flex items-start gap-2 border-t border-gray-200 pt-3 text-sm text-gray-900">
+                  <input type="checkbox" className="mt-1" checked={fecharVenda} onChange={e => setFecharVenda(e.target.checked)} />
+                  <span>Marcar a venda como fechada <span className="block text-xs text-gray-500">Hoje ela está em “{conversa.vendaAberta}”.</span></span>
+                </label>
+              )}
+            </fieldset>
+          )}
 
           {/* Dados principais */}
           <div className="space-y-4">
